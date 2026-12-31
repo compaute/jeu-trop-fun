@@ -36,10 +36,12 @@ Chacun rejoint depuis son téléphone en scannant un QR code et en tapant un pr�
 - Mode Soirée (télé ou chef) : affiche ou masque toute mention de boire. Réduire les animations et couper le son : réglages propres à chaque appareil. Le son des téléphones est coupé par défaut.
 - Chaque envoi depuis un téléphone est confirmé par l'arbitre (« Envoi… », puis « Envoyé ») et renvoyé s'il se perd, sans compter double.
 - Enchères de Savoir : 30 points par réponse promise si c'est tenu, 400 maximum par lot. Sinon 15 points en moins par réponse, 200 au plus, et 50 points aux autres.
-- Qui a écrit ça ? : dix confessions au maximum par partie, tirées au hasard en servant d'abord chaque auteur une fois. Deux listes de 150 questions au choix dans les réglages : Trash (par défaut, pour adultes) et Soft.
+- Qui a écrit ça ? : dix confessions au maximum par partie, tirées au hasard en servant d'abord chaque auteur une fois.
+- Contenu Trash ou Soft, à choisir par jeu dans les réglages, Trash par défaut (pour adultes) : questions de Qui a écrit ça ?, catégories de La Patate Chaude, accusations du Tribunal, 150 de chaque dans les deux versions.
+- Mode Soirée allumé : une gorgée pour qui saute sur une mine, prend la patate ou se trompe de gobelet (ne pas répondre compte comme raté). Éteint, aucune mention de boire.
 - La Patate Chaude : 200 points en moins pour qui explose, 50 en plus pour chacun des autres. La bombe explose au hasard, entre 4 et 34 secondes, 12 à 13 en moyenne. Aucun écran ne reçoit l'échéance : ni chrono, ni mèche qui raccourcit. L'humeur de la patate, ses clignotements et son tic-tac sont tirés au sort et ne veulent rien dire.
 - Barème visé, vérifié sur 400 parties simulées par jeu : le premier d'une partie à cinq finit entre 340 et 760 points dans la plupart des jeux. La Patate Chaude plafonne à 250. Le Bonneteau peut dépasser 1000 en hardcore, où il est surtout une loterie.
-- Contenu : 300 débuts de confession (150 Trash, 150 Soft), 150 catégories, 150 lots, 150 paires de dessins, 150 accusations. Rien ne se répète tant qu'une liste n'est pas épuisée.
+- Contenu : 300 débuts de confession, 300 catégories et 300 accusations (moitié Trash, moitié Soft), 150 lots, 150 paires de dessins. Rien ne se répète tant qu'une liste n'est pas épuisée.
 - Les scores s'additionnent d'un jeu à l'autre. Undercover : 100 (Civil), 250 (Undercover), 300 (Mister White).
 - `stable.html` : version précédente, Undercover seul, gardée en secours.
 - Paquets : manga et anime, films, séries, jeux vidéo, musique, dessins animés, classiques, Nouvel An, entre potes, et mots écrits par l'hôte.
