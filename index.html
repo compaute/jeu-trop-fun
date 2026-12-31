@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Qui est le gros bébé Cadum qui ment ?</title>
+<meta name="theme-color" content="#4b0f24">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;900&family=Titan+One&display=swap">
+<style>
+:root{--bg:#4b0f24;--deep:#350818;--ink:#fff3dc;--paper:#fbe6b8;--dark:#350818;--hot:#ff5f56;--soft:#e9b9a6}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);color-scheme:dark;font:700 17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip}
+#app{max-width:520px;min-height:100%;margin:auto;padding:20px 16px 28px;display:flex;flex-direction:column;gap:16px}
+h1,h2,.word{font-family:"Titan One",Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance;overflow-wrap:anywhere}
+h1{font-size:clamp(30px,9.4vw,42px)}h2{font-size:32px}h3{margin:8px 0 0;font-size:19px;font-weight:900}p{margin:0}
+.dim{color:var(--soft)}.mid{text-align:center}.push{margin-top:auto}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:14px;padding:10px 16px;background:var(--deep);cursor:pointer;touch-action:manipulation}
+button.go{background:var(--hot);color:#2a0510;font-weight:900;font-size:20px;min-height:60px;width:100%}
+button.alt{width:100%}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--paper);outline-offset:2px}
+input,textarea{width:100%;min-height:48px;border:0;border-radius:14px;padding:10px 14px;background:var(--paper);color:var(--dark)}
+::placeholder{color:#7d5145;opacity:1}
+.row{display:flex;gap:10px;align-items:center}.row>.grow{flex:1}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{display:flex;align-items:center;gap:12px;background:var(--deep);border-radius:14px;padding:6px 8px 6px 10px}
+li .n{flex:1;overflow-wrap:anywhere}li svg{width:44px;flex:none}li b{font-size:20px}
+.x{min-width:44px;min-height:44px;padding:0;background:none;font-size:24px;line-height:1}
+.crowd{background:var(--hot);border-radius:24px;overflow:hidden;display:block;width:100%}
+.packs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.packs button{text-align:left;line-height:1.2}
+[aria-pressed=true]{background:var(--paper);color:var(--dark)}
+.packs small{display:block;font-size:14px;font-weight:700}
+.step button{width:48px;font-size:24px;padding:0}.step b{min-width:28px;text-align:center;font-size:22px}
+.big{width:min(62%,230px);margin:0 auto;display:block}
+.hold{height:210px;width:100%;border-radius:24px;background:var(--paper);color:var(--dark);display:grid;place-content:center;gap:8px;text-align:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;font-size:19px}
+.word{font-size:clamp(32px,10vw,46px)}
+.hold.on{background:#fff}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.grid button{display:grid;justify-items:center;gap:4px;padding:10px 6px;line-height:1.15;align-content:start;overflow-wrap:anywhere}
+.grid svg{width:min(100%,84px)}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.duo div{background:var(--paper);color:var(--dark);border-radius:18px;padding:14px;text-align:center}
+.duo .word{font-size:24px;margin-top:4px}.duo div:last-child{background:var(--hot)}
+.card{background:var(--paper);color:var(--dark);border-radius:14px;padding:12px 14px}
+.qr{background:#fff;border-radius:24px;padding:8px;width:min(72%,270px);margin:auto}.qr svg{display:block;width:100%;height:auto}
+#code{text-transform:uppercase}
+@media (prefers-reduced-motion:no-preference){.pop{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.6)}}}
+</style></head><body>
+<main id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s),app=$("#app");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";");
+const rnd=n=>Math.floor(Math.random()*n);
+const mix=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>b.toString(16).padStart(2,"0")).join("");
+const store={get(k){try{return JSON.parse(localStorage.getItem("ucm-"+k))}catch{return null}},set(k,v){try{v==null?localStorage.removeItem("ucm-"+k):localStorage.setItem("ucm-"+k,JSON.stringify(v))}catch{}}};
+const PACKS={
+manga:["Manga et anime", "Naruto/Sasuke|Goku/Vegeta|Luffy/Zoro|Naruto/Boruto|One Piece/Fairy Tail|Bleach/Soul Eater|Death Note/Code Geass|L/Light Yagami|Shinigami/Démon|Sharingan/Byakugan|Kamehameha/Rasengan|Fruit du démon/Alter|Hunter x Hunter/Yu Yu Hakusho|Gon/Kirua|Hisoka/Orochimaru|Demon Slayer/Jujutsu Kaisen|Tanjiro/Yuji Itadori|Nezuko/Power|Gojo/Kakashi|Chainsaw Man/Tokyo Ghoul|L'Attaque des Titans/Évangélion|Eren/Mikasa|Livaï/Zoro|One Punch Man/Mob Psycho 100|Saitama/Krilin|My Hero Academia/Black Clover|Deku/Asta|All Might/Superman|Bakugo/Vegeta|Haikyu!!/Kuroko's Basket|Slam Dunk/Blue Lock|Olive et Tom/Jeanne et Serge|Great Teacher Onizuka/Assassination Classroom|Fullmetal Alchemist/Fire Force|Edward Elric/Roy Mustang|Cowboy Bebop/Trigun|Berserk/Vinland Saga|Guts/Thorfinn|Sailor Moon/Sakura, chasseuse de cartes|Ranma ½/Inu-Yasha|City Hunter/Cat's Eyes|Ken le Survivant/JoJo's Bizarre Adventure|Les Chevaliers du Zodiaque/Saint Seiya Omega|Detective Conan/Monster|Spy x Family/Kaguya-sama|Anya/Chiyo|Akira/Ghost in the Shell|Totoro/Ponyo|Le Voyage de Chihiro/Le Château ambulant|Princesse Mononoké/Nausicaä|Dr. Stone/The Promised Neverland|Sword Art Online/Re:Zero|Frieren/Fern|Dragon Ball Z/Dragon Ball GT|Freezer/Cell|Boo/Beerus|Senzu/Ramen|Boule de cristal/Poneglyph|Akatsuki/Brigade fantôme|Shonen/Seinen|Manga/Webtoon|Otaku/Cosplayeur"],
+film:["Films", "Star Wars/Star Trek|Dark Vador/Kylo Ren|Yoda/Gandalf|Sabre laser/Baguette magique|Harry Potter/Percy Jackson|Voldemort/Sauron|Dumbledore/Gandalf|Hermione/Katniss|Le Seigneur des Anneaux/Le Hobbit|Gollum/Dobby|Titanic/Pearl Harbor|Avatar/Dune|Matrix/Inception|Interstellar/Gravity|Terminator/RoboCop|Alien/Predator|Jurassic Park/King Kong|Godzilla/King Kong|Les Dents de la mer/Piranha|Batman/Iron Man|Joker/Pennywise|Spider-Man/Deadpool|Superman/Captain America|Thor/Hulk|Avengers/Justice League|Thanos/Darkseid|Catwoman/Black Widow|Wolverine/Sabretooth|James Bond/Jason Bourne|Mission impossible/Ocean's Eleven|Fast and Furious/Taxi|Mad Max/Waterworld|Indiana Jones/Lara Croft|Rocky/Creed|Rambo/John Wick|Gladiator/Troie|300/Braveheart|Le Parrain/Scarface|Les Affranchis/Casino|Pulp Fiction/Kill Bill|Django Unchained/Les Huit Salopards|Fight Club/American Psycho|Le Silence des agneaux/Seven|Shining/Psychose|Scream/Halloween|Chucky/Annabelle|L'Exorciste/Conjuring|Saw/Destination finale|Paranormal Activity/Le Projet Blair Witch|Retour vers le futur/Un jour sans fin|SOS Fantômes/Men in Black|E.T./Gremlins|Forrest Gump/Rain Man|La Ligne verte/Les Évadés|Le Loup de Wall Street/The Big Short|Very Bad Trip/Projet X|American Pie/SuperGrave|Pirates des Caraïbes/Hook|Twilight/Hunger Games|Dirty Dancing/Grease|La La Land/Moulin Rouge|Barbie/Oppenheimer|Le Diable s'habille en Prada/Gossip Girl|Maman, j'ai raté l'avion/Le Grinch|Jumanji/Zathura|Intouchables/Bienvenue chez les Ch'tis|Les Visiteurs/Kaamelott|La Cité de la peur/OSS 117|Le Père Noël est une ordure/Les Bronzés|Le Dîner de cons/Le Prénom|Astérix et Obélix : Mission Cléopâtre/RRRrrrr!!!|La Haine/Les Misérables|Léon/Nikita|Amélie Poulain/Le Petit Nicolas|Les Tuche/Camping|Le Cinquième Élément/Valérian|Taxi/Le Transporteur"],
+serie:["Séries", "Friends/How I Met Your Mother|Joey/Barney Stinson|The Big Bang Theory/Silicon Valley|Breaking Bad/Narcos|Walter White/Pablo Escobar|Better Call Saul/Suits|Game of Thrones/The Witcher|Jon Snow/Ragnar Lothbrok|House of the Dragon/Les Anneaux de pouvoir|Vikings/The Last Kingdom|The Walking Dead/The Last of Us|Stranger Things/Dark|Demogorgon/Xénomorphe|Eleven/Mercredi Addams|La Casa de papel/Lupin|Le Professeur/Arsène Lupin|Squid Game/Alice in Borderland|Black Mirror/La Quatrième Dimension|Peaky Blinders/Les Soprano|Prison Break/Orange Is the New Black|Lost/The 100|24 heures chrono/Homeland|Dexter/You|Dr House/Grey's Anatomy|Sherlock/Mentalist|Les Experts/NCIS|Columbo/Hercule Poirot|Esprits criminels/Mindhunter|X-Files/Fringe|Buffy contre les vampires/Charmed|Vampire Diaries/True Blood|Supernatural/Teen Wolf|Desperate Housewives/Sex and the City|Gossip Girl/Élite|Euphoria/Skins|Sex Education/Heartstopper|The Office/Parks and Recreation|Brooklyn Nine-Nine/The Rookie|Malcolm/Ma famille d'abord|Le Prince de Bel-Air/La Fête à la maison|Scrubs/Urgences|Doctor Who/Loki|The Mandalorian/Andor|The Boys/Invincible|Homelander/Omni-Man|Daredevil/Punisher|Arrow/Flash|Smallville/Lois et Clark|Chernobyl/Band of Brothers|The Crown/Bridgerton|Downton Abbey/La Chronique des Bridgerton|Westworld/Severance|Kaamelott/Caméra Café|Arthur/Perceval|H/Le Palmashow|Un gars, une fille/Scènes de ménages|Plus belle la vie/Demain nous appartient|Joséphine, ange gardien/Camping Paradis|Julie Lescaut/Navarro|Engrenages/Braquo|Dix pour cent/Hippocrate|Alerte à Malibu/K 2000|MacGyver/L'Agence tous risques|Netflix/Disney+|Saison/Épisode|Spoiler/Bande-annonce"],
+jeu:["Jeux vidéo", "Mario/Luigi|Bowser/Ganondorf|Peach/Zelda|Zelda/Final Fantasy|Link/Cloud|Mario Kart/Crash Team Racing|Sonic/Crash Bandicoot|Super Smash Bros./Brawlhalla|Tekken/Street Fighter|Kazuya/Heihachi|Ryu/Ken|Mortal Kombat/Soulcalibur|Hadoken/Shoryuken|Pokémon/Digimon|Pikachu/Raichu|Dracaufeu/Tortank|Salamèche/Bulbizarre|Mewtwo/Mew|Poké Ball/Master Ball|Yoshi/Kirby|Donkey Kong/Diddy Kong|Minecraft/Terraria|Creeper/Zombie|Roblox/Fortnite|Fortnite/Apex Legends|PUBG/Warzone|Call of Duty/Battlefield|Counter-Strike/Valorant|Overwatch/Team Fortress 2|League of Legends/Dota 2|Yasuo/Yone|World of Warcraft/Dofus|Diablo/Path of Exile|GTA/Saints Row|Red Dead Redemption/Assassin's Creed|Trevor/Arthur Morgan|FIFA/PES|Rocket League/Trackmania|Gran Turismo/Forza Horizon|NBA 2K/NBA Jam|Dark Souls/Elden Ring|Bloodborne/Sekiro|God of War/Devil May Cry|Kratos/Dante|The Last of Us/Days Gone|Uncharted/Tomb Raider|Resident Evil/Silent Hill|Metal Gear Solid/Splinter Cell|Halo/Doom|Half-Life/Portal|Skyrim/The Witcher 3|Fallout/Borderlands|Cyberpunk 2077/Deus Ex|Baldur's Gate 3/Divinity: Original Sin|Les Sims/Animal Crossing|Stardew Valley/Harvest Moon|Among Us/Fall Guys|Tetris/Candy Crush|Pac-Man/Space Invaders|Snake/Pong|Clash of Clans/Clash Royale|Angry Birds/Flappy Bird|Pokémon GO/Ingress|Hollow Knight/Celeste|Undertale/Deltarune|Cuphead/Rayman|Hades/Dead Cells|Vampire Survivors/Brotato|Balatro/Slay the Spire|Five Nights at Freddy's/Poppy Playtime|Phasmophobia/Lethal Company|Guitar Hero/Just Dance|PlayStation/Xbox|Nintendo Switch/Steam Deck|Game Boy/PSP|Manette/Clavier|Steam/Epic Games|Boss final/Mini-boss|Lag/Bug|Speedrun/100 %|DLC/Skin"],
+musique:["Musique", "Michael Jackson/Prince|Beyoncé/Rihanna|Madonna/Lady Gaga|Taylor Swift/Ariana Grande|Billie Eilish/Lana Del Rey|Dua Lipa/Katy Perry|Bruno Mars/The Weeknd|Justin Bieber/Shawn Mendes|Ed Sheeran/James Blunt|Adele/Amy Winehouse|Eminem/50 Cent|Drake/Kanye West|Kendrick Lamar/J. Cole|2Pac/Notorious B.I.G.|Snoop Dogg/Dr. Dre|Queen/ABBA|The Beatles/The Rolling Stones|Metallica/Iron Maiden|Nirvana/Pearl Jam|Linkin Park/Limp Bizkit|Green Day/Blink-182|Muse/Radiohead|Coldplay/U2|Rammstein/Slipknot|Bob Marley/Tiken Jah Fakoly|Elvis Presley/Johnny Hallyday|Daft Punk/Justice|David Guetta/Martin Solveig|Avicii/Calvin Harris|Skrillex/Deadmau5|Gorillaz/Daft Punk|BTS/Blackpink|Spice Girls/Destiny's Child|Backstreet Boys/One Direction|Booba/Kaaris|Booba/Rohff|Nekfeu/Orelsan|PNL/Bigflo et Oli|Jul/SCH|Ninho/Gazo|Damso/Hamza|Aya Nakamura/Wejdene|IAM/NTM|MC Solaar/Doc Gynéco|Sexion d'Assaut/Fonky Family|Gims/Dadju|Soprano/Black M|Stromae/Angèle|Céline Dion/Lara Fabian|Mylène Farmer/Zazie|Jean-Jacques Goldman/Francis Cabrel|Patrick Bruel/Marc Lavoine|Renaud/Georges Brassens|Édith Piaf/Dalida|Claude François/Joe Dassin|Charles Aznavour/Jacques Brel|Indochine/Téléphone|Téléphone/Noir Désir|Louise Attaque/Tryo|Patrick Sébastien/Bézu|La Danse des canards/La Chenille|Macarena/Gangnam Style|Guitare/Basse|Piano/Synthétiseur|Batterie/Djembé|Saxophone/Trompette|Rap/Slam|Techno/House|Metal/Punk|Reggae/Ska|Jazz/Blues|Concert/Festival|Spotify/Deezer|Vinyle/Cassette|Chef d'orchestre/DJ|Refrain/Couplet|Star Academy/The Voice|Eurovision/Victoires de la musique|Fête de la musique/Karaoké|Mozart/Beethoven"],
+anime:["Dessins animés", "Bob l'éponge/Patrick|Bob l'éponge/Les Razmoket|Capitaine Krabs/Picsou|Mickey/Bugs Bunny|Donald/Daffy Duck|Dingo/Pluto|Tom et Jerry/Titi et Grosminet|Bip Bip/Speedy Gonzales|Scooby-Doo/Courage, le chien froussard|Sammy/Fred|Les Simpson/Les Griffin|Homer Simpson/Peter Griffin|Bart Simpson/Eric Cartman|South Park/American Dad|Futurama/Rick et Morty|Bender/R2-D2|Totally Spies/Les Supers Nanas|Kim Possible/Danny Fantôme|Code Lyoko/Martin Mystère|Oggy et les Cafards/Les Zinzins de l'espace|Titeuf/Cédric|Kid Paddle/Le Petit Spirou|Astérix/Lucky Luke|Tintin/Spirou|Les Schtroumpfs/Les Snorky|Gargamel/Iznogoud|Barbapapa/Casimir|Babar/Petit Ours Brun|Franklin/Arthur|Dora l'exploratrice/Diego|Peppa Pig/T'choupi|Pat' Patrouille/Sam le pompier|Miraculous/Winx Club|Ladybug/Chat Noir|Avatar, le dernier maître de l'air/La Légende de Korra|Ben 10/Generator Rex|Adventure Time/Regular Show|Gumball/Steven Universe|Phinéas et Ferb/Jimmy Neutron|Le Laboratoire de Dexter/Johnny Bravo|Les Tortues Ninja/Les Biker Mice|Inspecteur Gadget/La Panthère rose|Il était une fois la vie/C'est pas sorcier|Les Mystérieuses Cités d'or/Ulysse 31|Albator/Goldorak|Maya l'abeille/Calimero|Le Roi lion/Le Livre de la jungle|Simba/Bambi|Timon/Pumbaa|Scar/Jafar|Aladdin/Hercule|Blanche-Neige/Cendrillon|La Belle au bois dormant/Raiponce|La Petite Sirène/Vaiana|Ursula/Maléfique|La Reine des neiges/Raiponce|Elsa/Anna|Olaf/Baymax|Mulan/Pocahontas|Peter Pan/Pinocchio|Capitaine Crochet/Jafar|Dumbo/Bambi|Les Aristochats/Les 101 Dalmatiens|Toy Story/Monstres et Cie|Woody/Buzz l'Éclair|Le Monde de Nemo/Gang de requins|Nemo/Dory|Cars/Planes|Ratatouille/Souris City|Wall-E/Le Géant de fer|Les Indestructibles/Megamind|Vice-versa/Soul|Là-haut/Coco|Shrek/L'Âge de glace|L'Âne/Le Chat potté|Scrat/Les Minions|Moi, moche et méchant/Hôtel Transylvanie|Madagascar/Rio|Kung Fu Panda/Dragons|Zootopie/Tous en scène|1001 pattes/Fourmiz|Kirikou/Azur et Asmar|Chicken Run/Wallace et Gromit"],
+classique:["Les classiques","Café/Thé|Chien/Loup|Pizza/Quiche|Plage/Piscine|Guitare/Violon|Avion/Hélicoptère|Lune/Soleil|Beurre/Margarine|Médecin/Infirmier|Train/Métro|Fourchette/Cuillère|Livre/Magazine|Vampire/Zombie|Tennis/Badminton|Netflix/YouTube|Neige/Glace|Couette/Couverture|Barbe/Moustache|Crocodile/Lézard|Lunettes/Lentilles|Boulangerie/Pâtisserie|Kebab/Tacos|Requin/Dauphin|Douche/Bain|Croissant/Pain au chocolat|Coiffeur/Barbier|Château/Manoir|Camping/Hôtel|Ketchup/Mayonnaise|Moto/Scooter|Sorcière/Fée|Ninja/Samouraï|Canapé/Fauteuil|Parapluie/Parasol|Prison/Internat|Cinéma/Théâtre|Abeille/Guêpe|Facteur/Livreur|Montre/Réveil|Noël/Anniversaire|Raclette/Fondue|Paris/Londres|Zoo/Cirque|Ascenseur/Escalator|Pirate/Voleur|Volcan/Geyser|Crêpe/Gaufre|Stylo/Crayon|Basket/Handball|Fantôme/Ange|Coussin/Oreiller|Tatouage/Piercing|Pigeon/Mouette|Miel/Confiture|Selfie/Photo d'identité"],
+fete:["Nouvel An","Champagne/Mousseux|Feu d'artifice/Pétard|Foie gras/Saumon fumé|Résolution/Promesse|Minuit/Midi|Huîtres/Moules|Confettis/Serpentins|Gui/Houx|Compte à rebours/Minuteur|Bûche/Galette des rois|Boule à facettes/Guirlande|DJ/Karaoké|31 décembre/1er janvier|Cotillons/Déguisement|Bise/Câlin|Discothèque/Bar|Toast/Discours|Chapeau pointu/Couronne|Réveillon/Buffet|Père Noël/Saint Nicolas|Chocolats/Marrons glacés|Slow/Chenille|Taxi/Covoiturage|Calendrier/Agenda|Bonne année/Bon anniversaire"],
+potes:["Entre potes","Gueule de bois/Grippe|Ex/Crush|Tinder/Speed dating|Belle-mère/Patronne|Vodka/Eau|Ronfler/Roter|Râteau/Rupture|Strip-poker/Action ou vérité|Vomir/Pleurer|Slip/String|Boîte de nuit/Mariage|Message vocal/Appel|Découvert/Loto|Ragot/Secret|Mytho/Acteur|Sieste/Coma|Videur/Policier|Premier rendez-vous/Entretien d'embauche|Camping naturiste/Sauna|Gifle/Fessée|Menottes/Bracelet|Shot/Sirop pour la toux|Toilettes/Isoloir|Coloc/Conjoint|Suçon/Bleu|Kebab de 4 h/Petit-déjeuner|Karaoké/Torture|After/Lendemain|Pacs/Crédit immobilier|Beauf/Touriste"],
+perso:["Mes mots",""]};
+const COL=["#ffc145","#5bc8af","#ff9eb5","#7fb7ff","#c4e06a","#ff8a4c","#c79bff","#f5efe0"];
+const SKIN=["#f4c9a3","#8d5a3b","#e0a77a","#5f3b28","#ffd9bd"];
+/* Un personnage : chapeau pointu, masque, humeur. look = direction du regard */
+const guest=(i,look=0)=>{const c=COL[i%8],s=SKIN[(i*3)%5],m=COL[(i+3)%8];
+return `<path d="M8 120q2-34 42-34t42 34z" fill="${c}"/><path d="M50 86q42 0 42 34H62z" fill="#350818" opacity=".18"/>
+<rect x="41" y="74" width="18" height="20" rx="8" fill="${s}"/><circle cx="50" cy="56" r="27" fill="${s}"/>
+<path d="M50 29a27 27 0 0 1 0 54 34 34 0 0 0 0-54z" fill="#350818" opacity=".14"/>
+<path d="M29 38 ${46+i%3*4} 1 71 38q-21-9-42 0z" fill="${c}"/><path d="M34 27l29-7M31 34l37-6" stroke="${m}" stroke-width="4"/><circle cx="${46+i%3*4}" cy="4" r="5" fill="${m}"/>
+<path d="M22 48q14-7 28 2 14-9 28-2 1 17-13 17-10 0-15-8-5 8-15 8-14 0-13-17z" fill="${m}"/>
+<ellipse cx="37" cy="55" rx="6.5" ry="5" fill="#fff"/><ellipse cx="63" cy="55" rx="6.5" ry="5" fill="#fff"/>
+<circle cx="${37+look}" cy="55" r="3" fill="#350818"/><circle cx="${63+look}" cy="55" r="3" fill="#350818"/>
+<path d="${["M41 71q9 7 18 0","M42 73h16","M43 70q7 10 14 0z","M42 72q10 4 15-3"][i%4]}" fill="none" stroke="#350818" stroke-width="3" stroke-linecap="round"/>`};
+const face=(i,cls="",look=0)=>`<svg viewBox="0 0 100 120" class="${cls}" aria-hidden="true">${guest(i,look)}</svg>`;
+const crowd=()=>{const at=(x,y,k,i,l)=>`<g transform="translate(${x} ${y}) scale(${k})">${guest(i,l)}</g>`;
+return `<svg class="crowd" viewBox="0 0 400 230" role="img" aria-label="Des invités masqués fixent l'un d'entre eux, qui regarde ailleurs">
+<g fill="#fbe6b8">${[[30,30],[86,62],[150,22],[215,48],[268,18],[330,40],[378,76],[12,92],[186,84]].map(([x,y],i)=>`<rect x="${x}" y="${y}" width="12" height="6" rx="2" transform="rotate(${i*37} ${x} ${y})"/>`).join("")}</g>
+<path d="M0 0q200 46 400 0" fill="none" stroke="#350818" stroke-width="3"/>${[40,100,160,220,280,340].map((x,i)=>`<path d="M${x} ${[8,17,21.5,22,17.5,10][i]}l20 1-9 20z" fill="${["#fbe6b8","#4b0f24"][i%2]}"/>`).join("")}
+${at(-8,78,1.15,1,3)}${at(72,66,1.15,4,3)}${at(218,66,1.15,6,-3)}${at(300,78,1.15,3,-3)}${at(128,70,1.45,0,3.4)}</svg>`};
+
+
+
+/* ---------- Réseau : chaque message part sur deux serveurs relais, les doublons sont ignorés ---------- */
+const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt"];
+let links=[],seenIds=new Set();
+const topic=(...a)=>["undercover-nye27",code,...a].join("/");
+function connect(sub,onMsg){
+  links.forEach(c=>c.end(true));
+  links=BROKERS.map(u=>{const c=mqtt.connect(u,{clientId:"uc"+uid(),keepalive:20,reconnectPeriod:2000,connectTimeout:8000,clean:true});
+    c.on("connect",()=>{c.subscribe(sub,{qos:1},()=>{if(!H)hello()});draw()});
+    c.on("close",()=>draw());c.on("error",()=>{});
+    c.on("message",(t,b)=>{let m;try{m=JSON.parse(b.toString())}catch{return}
+      if(m.mid){if(seenIds.has(m.mid))return;seenIds.add(m.mid);if(seenIds.size>800)seenIds=new Set([...seenIds].slice(-300))}onMsg(m)});
+    return c});
+}
+const online=()=>links.some(c=>c.connected);
+const send=(t,m)=>{const s=JSON.stringify({...m,mid:uid()});links.forEach(c=>{if(c.connected)c.publish(t,s,{qos:1})})};
+
+/* ---------- Identité et session ---------- */
+let me=store.get("me")||{id:uid(),n:""};store.set("me",me);
+let code=null,H=null,view=null,since=0,note="",sure=false;
+const urlCode=(new URLSearchParams(location.search).get("r")||"").toUpperCase().replace(/[^A-Z]/g,"").slice(0,5);
+
+/* ---------- Hôte : c'est son téléphone qui arbitre ---------- */
+const seen={};
+const pl=id=>H.p.find(p=>p.id===id),role=id=>H.g.r[id];
+const alive=()=>H.g.order.filter(id=>!H.g.out.includes(id));
+const maxImp=()=>Math.max(1,Math.floor((H.p.length-1)/2));
+const pairs=()=>H.packs.flatMap(k=>(k==="perso"?H.custom.split("\n"):PACKS[k][1].split("|")).map(l=>l.split("/").map(x=>x.trim())).filter(a=>a.length===2&&a[0]&&a[1]&&a[0]!==a[1]));
+const isOn=id=>id===me.id||Date.now()-(seen[id]||0)<16000;
+function fix(){while(H.uc+H.w>maxImp()){if(H.w)H.w--;else H.uc--}}
+function addPlayer(id,n){
+  n=String(n||"").trim().slice(0,16)||"Invité";let p=pl(id);
+  const others=H.p.filter(x=>x.id!==id).map(x=>x.n.toLowerCase());let m=n,i=2;while(others.includes(m.toLowerCase()))m=n.slice(0,14)+" "+i++;
+  if(p){p.n=m;return}
+  if(H.p.length>=20)return;
+  const t=H.p.map(x=>x.f);let f=0;while(t.includes(f))f++;H.p.push({id,n:m,s:0,f});
+}
+function deal(){
+  const all=pairs();if(H.p.length<3||!all.length)return;fix();
+  let free=all.filter(a=>!H.used.includes(a.join("/")));
+  if(!free.length){const ks=all.map(a=>a.join("/"));H.used=H.used.filter(k=>!ks.includes(k));free=all}
+  const pick=free[rnd(free.length)];H.used.push(pick.join("/"));
+  const [c,u]=mix([...pick]),r={};mix(H.p.map(p=>p.id)).forEach((id,i)=>r[id]=i<H.uc?"u":i<H.uc+H.w?"w":"c");
+  H.g={c,u,r,order:H.p.map(p=>p.id),out:[],round:0,votes:{},sel:null,guess:null,win:null,pts:{}};talk();
+}
+function talk(){const g=H.g;g.round++;g.votes={};g.sel=null;const a=alive().filter(id=>role(id)!=="w");g.start=a[rnd(a.length)];H.ph="talk"}
+function closeVote(){
+  const g=H.g,n={};Object.values(g.votes).forEach(v=>n[v]=(n[v]||0)+1);
+  const top=Math.max(0,...Object.values(n)),who=Object.keys(n).filter(k=>n[k]===top);
+  g.sel=who.length===1?who[0]:null;g.guess=null;if(g.sel)g.out.push(g.sel);H.ph="dead";
+}
+function after(){
+  const g=H.g,a=alive(),n=k=>a.filter(id=>role(id)===k).length;
+  if(!n("u")&&!n("w"))win("c");else if(n("c")<=1)win(n("u")?"u":"w");else talk();
+}
+function win(k,thief){
+  const g=H.g;g.win=k;g.order.forEach(id=>{const r=role(id);
+    const ok=thief?id===thief:r===k||(k==="u"&&r==="w"&&!g.out.includes(id));
+    const n=ok?{c:2,u:5,w:6}[r]:0;if(n){g.pts[id]=n;const p=pl(id);if(p)p.s+=n}});H.ph="end";
+}
+const norm=s=>String(s).toLowerCase().replace(/œ/g,"oe").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/^\s*(les?|la|l'|l’|une?|des|du)\s*(?=\S{3})/,(m,a)=>/['’]$/.test(a)||/\s$/.test(m)?"":m).replace(/[^a-z0-9]/g,"").replace(/[sx]$/,"");
+function near(a,b){a=norm(a);b=norm(b);if(a===b)return true;if(b.length<5)return false;
+  let d=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){const e=[i];for(let j=1;j<=b.length;j++)e[j]=Math.min(d[j]+1,e[j-1]+1,d[j-1]+(a[i-1]!==b[j-1]));d=e}return d[b.length]<=1}
+
+function viewFor(id){
+  const g=H.g,v={seq:H.seq,ph:H.ph,host:H.host,p:H.p.map(p=>({...p,on:isOn(p.id)}))};
+  if(H.ph==="lobby"||!g)return v;
+  Object.assign(v,{order:g.order,out:g.out.map(x=>[x,role(x)]),round:g.round,start:g.start,playing:g.order.includes(id)});
+  if(v.playing){v.white=role(id)==="w";v.word=v.white?null:g[role(id)]}
+  if(H.ph==="vote"){v.voted=Object.keys(g.votes);v.mine=g.votes[id]||null}
+  if(H.ph==="dead"){v.sel=g.sel;v.votes=g.votes;v.guess=g.guess}
+  if(H.ph==="end")Object.assign(v,{c:g.c,u:g.u,r:g.r,win:g.win,pts:g.pts,guess:g.guess});
+  return v;
+}
+function push(){H.seq=Math.max(H.seq+1,Date.now());store.set("host",H);H.p.forEach(p=>{if(p.id!==me.id)send(topic("to",p.id),{v:viewFor(p.id)})});view=viewFor(me.id);draw()}
+
+/* Ce que n'importe quel joueur peut faire */
+function act(id,m){
+  const g=H.g;
+  if(m.a==="vote"&&H.ph==="vote"&&m.r===g.round&&alive().includes(id)&&alive().includes(m.k)&&m.k!==id){g.votes[id]=m.k;if(alive().every(x=>g.votes[x]))closeVote();return true}
+  if(m.a==="guess"&&H.ph==="dead"&&g.sel===id&&role(id)==="w"&&!g.guess&&String(m.k).trim()){const ok=near(m.k,g.c);g.guess={t:String(m.k).trim().slice(0,30),ok};return true}
+}
+function hostMsg(m){
+  const id=String(m.id||"");if(!/^[0-9a-f]{16}$/.test(id))return;const was=isOn(id);seen[id]=Date.now();
+  if(m.t==="join"){addPlayer(id,m.n);return push()}
+  if(!pl(id))return send(topic("to",id),{kicked:1});
+  if(m.t==="bye"){if(H.ph==="lobby"){H.p=H.p.filter(p=>p.id!==id);fix()}seen[id]=0;return push()}
+  if(m.t==="act"){if(act(id,m))push();return}
+  if(!was)return push();
+  if(m.seq!==H.seq)send(topic("to",id),{v:viewFor(id)});
+}
+/* Ce que seul l'hôte peut faire */
+const HOST={
+deal,vote(){H.g.votes={};H.ph="vote"},close:closeVote,back(){H.ph="talk"},
+go(){const g=H.g;if(g.sel&&g.guess?.ok)win("w",g.sel);else if(g.sel)after();else talk()},
+lobby(){H.ph="lobby";H.g=null;fix()},
+del(k){H.p=H.p.filter(p=>p.id!==k);fix();send(topic("to",k),{kicked:1})},
+less(k){H[k]--},more(k){H[k]++},pack(k){H.packs=H.packs.includes(k)?H.packs.filter(x=>x!==k):[...H.packs,k]},
+zero(){H.p.forEach(p=>p.s=0)}};
+
+function openHost(h){H=h;code=h.code;view=viewFor(me.id);connect(topic("in"),hostMsg);push()}
+function create(){const L="ABCDEFGHJKLMNPRSTUVWXYZ";openHost({code:Array.from({length:5},()=>L[rnd(L.length)]).join(""),host:me.id,seq:0,ph:"lobby",p:[{id:me.id,n:me.n,s:0,f:0}],uc:1,w:0,packs:["manga","film","serie","jeu","musique","anime"],custom:"",used:store.get("used")||[],g:null})}
+
+/* ---------- Joueur ---------- */
+let joined=false;
+const hello=()=>send(topic("in"),joined?{t:"hi",id:me.id,seq:view?.seq}:{t:"join",id:me.id,n:me.n});
+function join(c){code=c;H=null;view=null;joined=false;note="";since=Date.now();store.set("room",c);
+  connect(topic("to",me.id),m=>{
+    if(m.kicked){leave("Tu n'es plus dans cette partie.");return}
+    if(m.v&&(!view||m.v.seq>view.seq)){joined=true;const same=view&&JSON.stringify({...view,seq:0})===JSON.stringify({...m.v,seq:0});view=m.v;if(!same)draw()}});
+  draw()}
+function leave(t=""){links.forEach(c=>c.end());links=[];store.set("room",null);if(H){store.set("used",H.used);store.set("host",null)}H=null;view=null;code=null;joined=false;note=t;sure=false;draw()}
+const doAct=(a,k)=>{const m={t:"act",a,k,id:me.id,r:view.round};if(H){if(act(me.id,m))push()}else send(topic("in"),m)};
+setInterval(()=>{if(H){const now=JSON.stringify(H.p.map(p=>isOn(p.id)));if(now!==setInterval.last){setInterval.last=now;push()}}
+  else if(code){if(online())hello();if(!view)draw()}},4000);
+
+/* ---------- Écrans ---------- */
+const NAME={c:"Civil",u:"Undercover",w:"Mister White"};
+const P=id=>view.p.find(p=>p.id===id)||{n:"Parti",f:7,s:0};
+const who=id=>esc(P(id).n)+(id===me.id?" (toi)":"");
+const isHost=()=>!!H,live=()=>view.order.filter(id=>!view.out.some(o=>o[0]===id));
+const wait=t=>`<p class="dim mid push">${t}</p>`;
+const hostName=()=>esc(P(view.host).n);
+const hold=()=>view.playing?`<button class="hold" id="hold"><span>Maintiens appuyé<br>pour voir ton mot</span></button>`:`<p class="card">Manche en cours. Tu joues à la prochaine.</p>`;
+const quit=()=>`<button class="alt" data-a="quit">${sure?"Sûr ? Touche encore pour quitter":isHost()?"Fermer la partie":"Quitter la partie"}</button>`;
+const list=(ids,extra=()=>"")=>`<ul>${ids.map(id=>`<li>${face(P(id).f)}<span class="n">${who(id)}${P(id).on===false?`<br><span class="dim">hors ligne</span>`:""}</span>${extra(id)}</li>`).join("")}</ul>`;
+const link=()=>location.href.split(/[?#]/)[0]+"?r="+code;
+const qr=()=>{const q=qrcode(0,"M");q.addData(link());q.make();return q.createSvgTag({scalable:true,margin:2})};
+
+const V={
+home(){return `<h1>Qui est le gros bébé Cadum qui ment ?</h1>${crowd()}<p>Tout le monde a le même mot, sauf un. Et il ne sait pas que c'est lui.</p>${note?`<p class="card">${esc(note)}</p>`:""}
+<label for="name">Ton prénom</label><input id="name" maxlength="16" value="${esc(me.n)}" placeholder="Prénom" autocomplete="off">
+${urlCode?`<button class="go" data-a="join" data-k="${urlCode}">Rejoindre la partie ${urlCode}</button><button class="alt" data-a="create">Créer une autre partie</button>`
+:`<button class="go" data-a="create">Créer une partie</button><label for="code">Ou rejoins avec un code</label><div class="row"><input id="code" class="grow" maxlength="5" placeholder="5 lettres" autocomplete="off" autocapitalize="characters"><button data-a="join">Rejoindre</button></div>`}`},
+wait(){const slow=Date.now()-since>9000;return `<h2 class="mid">${online()?"On cherche la partie "+esc(code):"Connexion…"}</h2>${face(1,"big",3)}
+${slow?`<p class="mid">${online()?"Personne ne répond. Vérifie le code, et que l'hôte a la page ouverte sur son téléphone.":"Le serveur ne répond pas. Vérifie ton wifi ou passe en 4G."}</p>`:""}<button class="alt push" data-a="leave">Annuler</button>`},
+lobby(){const n=view.p.length,h=isHost(),m=h&&maxImp(),np=h&&pairs().length;
+return `<h2>Partie ${code}</h2>${h?`<div class="qr">${qr()}</div><p class="mid">Scannez, tapez votre prénom, c'est tout.</p><button class="alt" data-a="copy">Copier le lien</button>`:`<p>Tu es dedans. ${hostName()} lance quand tout le monde est là.</p>`}
+<h3>${n} joueur${n>1?"s":""}</h3>${list(view.p.map(p=>p.id),id=>(P(id).s?`<b>${P(id).s} pts</b>`:"")+(h&&id!==me.id?`<button class="x" data-h="del" data-k="${id}" aria-label="Retirer ${esc(P(id).n)}">×</button>`:""))}
+${h?`<h3>Imposteurs</h3>${[["uc","Undercover","a un mot différent"],["w","Mister White","n'a aucun mot et le sait"]].map(([k,t,d])=>`<div class="row step"><span class="grow">${t}<br><span class="dim">${d}</span></span><button data-h="less" data-k="${k}" aria-label="Moins de ${t}" ${H[k]<=(k==="uc"?1:0)?"disabled":""}>−</button><b>${H[k]}</b><button data-h="more" data-k="${k}" aria-label="Plus de ${t}" ${H.uc+H.w>=m?"disabled":""}>+</button></div>`).join("")}
+${n<5?`<p class="dim">À partir de 5 joueurs, tu peux mettre 2 imposteurs.</p>`:""}
+<h3>Mots</h3><div class="packs">${Object.entries(PACKS).map(([k,[t,w]])=>`<button data-h="pack" data-k="${k}" aria-pressed="${H.packs.includes(k)}">${t}<small>${k==="perso"?"à écrire toi-même":w.split("|").length+" paires"}</small></button>`).join("")}</div>
+${H.packs.includes("perso")?`<label for="custom">Une paire par ligne, séparée par /</label><textarea id="custom" rows="4" placeholder="Ton boss / Ton voisin">${esc(H.custom)}</textarea>`:""}
+<button class="go" data-h="deal" id="start" ${n<3||!np?"disabled":""}>${n<3?`Encore ${3-n} joueur${n<2?"s":""} minimum`:np?"Distribuer les mots":"Choisis des mots"}</button>
+${view.p.some(p=>p.s)?`<button class="alt" data-h="zero">Remettre les scores à zéro</button>`:""}`:""}${quit()}`},
+talk(){const a=live(),k=Math.max(0,a.indexOf(view.start)),o=[...a.slice(k),...a.slice(0,k)];
+return `<p class="dim">Tour ${view.round}</p><h2>${view.start===me.id?"Tu commences":esc(P(view.start).n)+" commence"}</h2>${hold()}
+<p>Un indice chacun, à voix haute, dans cet ordre. Trop précis, tu aides l'imposteur. Trop vague, tu deviens suspect.</p>${list(o)}
+${isHost()?`<button class="go push" data-h="vote">Passer au vote</button><button class="alt" data-h="lobby">Arrêter la manche</button>`:wait(`${hostName()} lance le vote quand tout le monde a parlé.`)+quit()}`},
+vote(){const a=live(),can=a.includes(me.id),left=a.filter(id=>!view.voted.includes(id));
+return `<h2>${can?"Qui est l'imposteur ?":"Le vote est en cours"}</h2><p>${can?(view.mine?`Tu votes contre ${esc(P(view.mine).n)}. Tu peux encore changer.`:"Touche ton suspect. Les votes restent secrets jusqu'à la fin."):"Les éliminés ne votent plus."}</p>
+<div class="grid">${a.filter(id=>id!==me.id).map(id=>`<button ${can?`data-v="${id}"`:"disabled"} aria-pressed="${view.mine===id}">${face(P(id).f)}${esc(P(id).n)}</button>`).join("")}</div>
+<p class="mid push">On attend ${left.map(id=>id===me.id?"toi":esc(P(id).n)).join(", ")}</p>
+${isHost()?`<button class="alt" data-h="close" ${view.voted.length?"":"disabled"}>Clore le vote sans attendre</button><button class="alt" data-h="back">Revenir aux indices</button>`:""}`},
+dead(){const s=view.sel,r=s&&view.out.find(o=>o[0]===s)[1],w=r==="w",g=view.guess;
+const by={};Object.entries(view.votes).forEach(([a,b])=>(by[b]=by[b]||[]).push(a));
+const res=`<ul>${Object.entries(by).sort((a,b)=>b[1].length-a[1].length).map(([id,v])=>`<li>${face(P(id).f)}<span class="n">${who(id)}<br><span class="dim">par ${v.map(x=>esc(P(x).n)).join(", ")}</span></span><b>${v.length}</b></li>`).join("")}</ul>`;
+return (s?`<h2 class="mid">${s===me.id?"Tu étais…":esc(P(s).n)+" était…"}</h2>${face(P(s).f,"big pop",r==="c"?0:3.4)}<p class="word mid pop">${NAME[r]}</p>
+<p class="mid">${r==="c"?"Raté. Vous venez de sortir un innocent.":r==="u"?"Bien vu. Garde ton mot pour toi jusqu'à la fin.":g?`Il a tenté « ${esc(g.t)} ». ${g.ok?"C'est le bon mot, il gagne tout.":"Raté."}`:s===me.id?"Dernière chance : écris le mot des civils. Si c'est le bon, tu gagnes tout.":"Il tente de deviner le mot des civils…"}</p>
+${w&&!g&&s===me.id?`<form id="gform" class="row"><input id="guess" class="grow" maxlength="30" placeholder="Le mot des civils" aria-label="Le mot des civils" autocomplete="off"><button>Tenter</button></form>`:""}`
+:`<h2>Égalité, personne ne sort</h2><p>On refait un tour d'indices.</p>`)+`<h3>Les votes</h3>${res}`+
+(isHost()?`<button class="go push" data-h="go">${w&&!g?"Continuer sans sa réponse":"Continuer"}</button>`:wait(`${hostName()} lance la suite.`))},
+end(){const nu=view.order.filter(id=>view.r[id]==="u").length;
+return `<h2>${{c:"Les civils gagnent",u:nu>1?"Les Undercover gagnent":"L'Undercover gagne",w:"Mister White gagne"}[view.win]}</h2>
+<div class="duo pop"><div>Civils<p class="word">${esc(view.c)}</p></div><div>Undercover<p class="word">${esc(view.u)}</p></div></div>
+<h3>Classement</h3><ul>${[...view.p].sort((a,b)=>b.s-a.s).map(p=>`<li>${face(p.f)}<span class="n">${who(p.id)}<br><span class="dim">${NAME[view.r[p.id]]||"Vient d'arriver"}${view.pts[p.id]?`, +${view.pts[p.id]}`:""}</span></span><b>${p.s} pts</b></li>`).join("")}</ul>
+${isHost()?`<button class="go push" data-h="deal">Manche suivante</button><button class="alt" data-h="lobby">Joueurs et réglages</button>`:wait(`${hostName()} lance la manche suivante.`)}`}
+};
+let last="";
+function draw(){
+  const k=!code?"home":!view?"wait":view.ph,f=document.activeElement,id=f&&/INPUT|TEXTAREA/.test(f.tagName)?f.id:"",val=id&&f.value,sel=id&&[f.selectionStart,f.selectionEnd];
+  const vals=[...app.querySelectorAll("input")].map(e=>[e.id,e.value]);
+  app.innerHTML=(code&&view&&!online()?`<p class="card">Connexion perdue, on réessaie…</p>`:"")+V[k]();
+  const key=k+(view?.round||"");
+  if(key===last){vals.forEach(([i,v])=>{const e=document.getElementById(i);if(e&&v)e.value=v});if(id){const e=document.getElementById(id);if(e){e.value=val;e.focus({preventScroll:true});try{e.setSelectionRange(...sel)}catch{}}}}
+  else scrollTo(0,0);last=key;
+}
+
+/* ---------- Commandes ---------- */
+const awake=async()=>{try{if(!document.hidden)await navigator.wakeLock?.request("screen")}catch{}};
+const named=()=>{const n=$("#name").value.trim();if(!n){$("#name").focus();return false}me.n=n;store.set("me",me);return true};
+const A={
+create(){if(named())create()},
+join(k){const c=(k||$("#code").value).toUpperCase().replace(/[^A-Z]/g,"");if(c.length!==5){$("#code").focus();return}if(!named())return;
+  const h=store.get("host");h&&h.code===c?openHost(h):join(c)},
+leave(){leave()},
+quit(){if(!sure){sure=true;draw();return}if(H)H.p.forEach(p=>p.id!==me.id&&send(topic("to",p.id),{kicked:1}));else send(topic("in"),{t:"bye",id:me.id});setTimeout(()=>leave(),300)},
+async copy(_,b){try{await navigator.clipboard.writeText(link());b.textContent="Lien copié"}catch{b.textContent=link()}}};
+app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;awake();const d=b.dataset;if(d.a!=="quit")sure=false;
+  if(d.a)A[d.a](d.k,b);else if(d.h&&H){HOST[d.h](d.k);push()}else if(d.v)doAct("vote",d.v)});
+app.addEventListener("submit",e=>{e.preventDefault();const v=$("#guess").value.trim();if(v)doAct("guess",v)});
+app.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="name"||e.target.id==="code")){e.preventDefault();app.querySelector(e.target.id==="code"?'[data-a=join]':".go").click()}});
+app.addEventListener("input",e=>{if(e.target.id==="custom"&&H){H.custom=e.target.value;store.set("host",H);const ok=H.p.length>=3&&pairs().length,b=$("#start");b.disabled=!ok;if(H.p.length>=3)b.textContent=ok?"Distribuer les mots":"Choisis des mots"}});
+const show=on=>{const h=$("#hold");if(!h||h.classList.contains("on")===on)return;h.classList.toggle("on",on);
+  h.innerHTML=!on?"<span>Mot caché.<br>Maintiens pour le revoir</span>":view.white?`<span class="word">Mister White</span><span>Tu n'as pas de mot. Bluffe.</span>`:`<span>Ton mot</span><span class="word">${esc(view.word)}</span>`};
+app.addEventListener("pointerdown",e=>{if(e.target.closest("#hold"))show(true)});
+for(const t of["pointerup","pointercancel","blur","keyup"])addEventListener(t,()=>show(false));
+app.addEventListener("contextmenu",e=>{if(e.target.closest("#hold"))e.preventDefault()});
+app.addEventListener("keydown",e=>{if(e.target.id==="hold"&&(e.key===" "||e.key==="Enter")){e.preventDefault();show(true)}});
+document.addEventListener("visibilitychange",()=>{show(false);if(!document.hidden&&code){awake();links.forEach(c=>{if(!c.connected)c.reconnect()});if(!H)hello()}});
+
+/* Reprise après un rechargement de page */
+const oldHost=store.get("host"),oldRoom=store.get("room");
+if(oldHost&&(!urlCode||urlCode===oldHost.code))openHost(oldHost);
+else if(oldRoom&&me.n&&(!urlCode||urlCode===oldRoom))join(oldRoom);
+else draw();
+}
+</script></body></html>
