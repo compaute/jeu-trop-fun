@@ -12,7 +12,7 @@ Des potes adultes, réunis dans la même pièce pour une soirée, chacun avec so
 
 ## Product Purpose
 
-« Jeu Trop Fun » réunit six jeux de soirée sur une télé, avec les téléphones comme manettes. Le premier, « Qui est le gros bébé Cadum qui ment ? », est un Undercover : tout le monde reçoit le même mot, sauf un joueur qui en a un proche et ne le sait pas. On donne des indices, on vote, on démasque. Première sortie : le Nouvel An 2026-2027. Il doit ensuite resservir aux prochaines soirées du groupe. C'est réussi si tout le monde joue sans explication et redemande une manche.
+« Zgeg à l'air » réunit six jeux de soirée sur une télé, avec les téléphones comme manettes. Le premier, « Qui est le gros bébé Cadum qui ment ? », est un Undercover : tout le monde reçoit le même mot, sauf un joueur qui en a un proche et ne le sait pas. On donne des indices, on vote, on démasque. Première sortie : le Nouvel An 2026-2027. Il doit ensuite resservir aux prochaines soirées du groupe. C'est réussi si tout le monde joue sans explication et redemande une manche.
 
 ## Positioning
 
@@ -51,7 +51,7 @@ Chacun rejoint depuis son téléphone en scannant un QR code et en tapant un pr�
 
 ## Brand Commitments
 
-- Nom de l'ensemble : « Jeu Trop Fun ». « Qui est le gros bébé Cadum qui ment ? » est le nom du jeu Undercover.
+- Nom de l'ensemble : « Zgeg à l'air ». « Qui est le gros bébé Cadum qui ment ? » est le nom du jeu Undercover.
 - Les autres jeux : Qui a écrit ça ?, La Patate Chaude, Enchères de Savoir, Le Dessin Saboté, Le Tribunal des Preuves.
 - Langue : français, tutoiement, ton moqueur entre potes.
 

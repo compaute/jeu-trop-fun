@@ -1,14 +1,14 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Jeu Trop Fun</title>
+<title>Zgeg à l'air</title>
 <meta name="theme-color" content="#0E0E14">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Space+Grotesk:wght@500;700&display=swap">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <style>
 /* ==========================================================================
-   JEU TROP FUN : système « Party Game Arcade / Néo-brutaliste »
+   ZGEG À L'AIR : système « Party Game Arcade / Néo-brutaliste »
    Fond sombre, trois accents, traits de 3 px, ombres dures. Voir DESIGN.md
    ========================================================================== */
 :root{
@@ -284,10 +284,11 @@ input[type=range]{padding:0;min-height:44px;background:none;border:0;box-shadow:
 body:not(.tv).g-encheres #app>.meter{flex:1;align-content:center;max-height:330px}body:not(.tv) .bids button{min-height:112px}
 .tv .fill{align-items:center;gap:2.4vh;min-height:0}.tv .fill>.mid[data-f3]{flex:1;min-height:0;width:100%}.tv .fill>h2{background:#fff;color:#000;border:var(--bw) solid #000;border-radius:1.6vh;padding:.7vh 1.8vw 1.1vh;box-shadow:var(--sh)}
 .tv .flick{width:9em;height:1.7em;font-size:7vh;background:var(--hot);color:#000;border:var(--bw) solid #000;border-radius:1.8vh;box-shadow:var(--sh)}.tv .flick span{display:grid;place-items:center;padding-bottom:.6vh}
-.gl .stage>.big{visibility:hidden}.tv .stage>h2{background:#fff;color:#000;border:var(--bw) solid #000;border-radius:1.6vh;padding:.7vh 1.8vw 1.1vh;box-shadow:var(--sh);margin-top:auto}
+.tv .stage>h2{background:#fff;color:#000;border:var(--bw) solid #000;border-radius:1.6vh;padding:.7vh 1.8vw 1.1vh;box-shadow:var(--sh);margin-top:auto}
 .tv .vt .rank svg{height:9vh}.tv .vt .rank li{font-size:3vh}.tv .vt .rank b{font-size:5.4vh}.tv:not(.gl) .babies[data-f3]{align-items:center;width:100%}.tv .fill>[data-f3]{display:grid;place-items:center}
 .grid.small{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
 .tv:not(.gl).st-verdict.g-tribunal .hole{place-items:start center;padding-top:3vh}.tv:not(.gl).g-tribunal.st-verdict .slash{top:58%}
+.tv .stage>.big{margin-top:auto}
 </style></head><body>
 <canvas id="gl" aria-hidden="true"></canvas>
 <main id="app"><p>Chargement… Si rien ne s'affiche, ce navigateur est trop ancien : ouvre le jeu sur un ordinateur branché à la télé.</p></main>
@@ -348,10 +349,10 @@ ${mood==="cry"?`<path d="M62 76q14-11 27 0M111 76q14-11 27 0" fill="none" stroke
 const baby=(mood,pic,cls="")=>`<svg viewBox="4 -14 192 248" class="${cls}" aria-hidden="true">${babyIn(mood,pic)}</svg>`;
 const hatBody=(i,d)=>{const c=COL[i%8],m=COL[(i+3)%8],t=46+i%3*4;return `<path d="M7 118q3-32 43-32t43 32z" fill="${c}" stroke="#000" stroke-width="3.5"/>${photo(d,50,64,31)}<g stroke="#000" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"><path d="M31 37 ${t} 3 69 37q-19-8-38 0z" fill="${c}"/>${stripes(t,31,69,37,m)}<path d="M31 37 ${t} 3 69 37q-19-8-38 0z" fill="none"/><circle cx="${t}" cy="6" r="5" fill="${m}"/></g>`};
 const crowd=()=>{const at=(x,y,k,i,l)=>`<g transform="translate(${x} ${y}) scale(${k})">${guest(i,l)}</g>`;
-return `<svg class="crowd" viewBox="0 0 400 214" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Des invités masqués fixent un gros bébé qui sourit d'un air coupable">
+return `<svg class="crowd" viewBox="0 0 400 214" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Des invités masqués entourent une patate-bombe furieuse">
 <path d="M0 40l33-26 33 26 33-26 33 26 33-26 33 26 33-26 33 26 33-26 33 26 33-26 33 26 40-30V0H0z" fill="#000"/>
 <g stroke="#000" stroke-width="3">${[[34,62,"#FFBE0B"],[92,52,"#05D9E8"],[296,54,"#FFBE0B"],[360,66,"#fff"],[14,92,"#fff"],[384,100,"#05D9E8"]].map(([x,y,c],i)=>i%2?`<circle cx="${x}" cy="${y}" r="7" fill="${c}"/>`:`<path d="M${x} ${y-9}l8 16h-16z" fill="${c}"/>`).join("")}</g>
-${at(-10,82,1.12,1,3)}${at(66,80,1.12,4,3)}${at(222,80,1.12,0,-3)}${at(298,82,1.12,3,-3)}<g transform="translate(117 30) scale(.84)">${babyIn("sly")}</g></svg>`};
+${at(-10,82,1.12,1,3)}${at(66,80,1.12,4,3)}${at(222,80,1.12,0,-3)}${at(298,82,1.12,3,-3)}${potato(1).replace("<svg ",'<svg x="112" y="26" width="176" height="185" ')}</svg>`};
 /* La patate-bombe : heat 0 calme, 1 inquiète, 2 paniquée */
 const potato=(heat=1,cls="")=>`<svg viewBox="0 0 200 210" class="${cls}" aria-hidden="true"><g stroke="#000" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"><path d="M118 34c4-18 20-26 34-18" fill="none" stroke-width="13"/><path d="M118 34c4-18 20-26 34-18" fill="none" stroke="#fff" stroke-width="4"/>
 <path d="M162 2l4 9 10-3-5 9 9 5-10 3 1 10-8-6-7 7-1-10-10-1 8-6-5-9 10 2z" fill="#FF2A6D" stroke-width="4"/>
@@ -986,7 +987,7 @@ fete(){const st0=stage(HOT),{g,deco}=st0;
   const podiumAt=()=>{const s=[...v.p].sort((a,b)=>b.s-a.s).slice(0,3);s.forEach((p,i)=>{pod[i].on=true;const r=s.filter(q=>q.s>p.s).length;if(pod[i].r!==r){pod[i].r=r;pod[i].nt.paint((k,w,z)=>fit(k,String(r+1),0,0,w,z,{max:230}))}put(p.id,[0,-2.15,2.15][i],[2.5,1.75,1.1][i],-.2,1.12,{on:r===0,drop:3})})};
   if(st==="mini"){podiumAt();putBaby(0,-4.1,0,1.1,.62,"laugh","",.5);return{look:[-.2,2.7,0],h:6.6,w:9.4,el:.12}}
   if(v.menu)return{look:[0,4.2,0],h:11,w:19,el:.05};
-  if(st==="lobby"){const n=v.p.length;if(!n){putBaby(0,0,0,.5,1.18,"sly","");return{look:[0,1.55,0],h:5.8,w:5,el:.1}}const per=n<=4?n:n<=10?5:7;row(v.p.map(p=>p.id),per,(id,x,r)=>put(id,x*1.95,r*1.5,-r*1.35,1,{dim:P(id).on?1:.35}));const R0=Math.ceil(n/per);return{look:[0,1.25+(R0-1)*.8,0],h:4+(R0-1)*1.75,w:Math.max(5,Math.min(n,per)*2.05),el:.13}}
+  if(st==="lobby"){const n=v.p.length;if(!n)return{look:[0,1.9,0],h:6.4,w:6,el:.12};const per=n<=4?n:n<=10?5:7;row(v.p.map(p=>p.id),per,(id,x,r)=>put(id,x*1.95,r*1.5,-r*1.35,1,{dim:P(id).on?1:.35}));const R0=Math.ceil(n/per);return{look:[0,1.25+(R0-1)*.8,0],h:4+(R0-1)*1.75,w:Math.max(5,Math.min(n,per)*2.05),el:.13}}
   if(st==="talk"||st==="vote"){const a=live(),k=Math.max(0,a.indexOf(v.start)),o=st==="talk"?[...a.slice(k),...a.slice(0,k)]:a,per=o.length<=7?o.length:Math.ceil(o.length/2);row(o,per,(id,x,r,R0,i)=>{const first=st==="talk"&&i===0,vo=st==="vote"&&v.voted.includes(id);put(id,x*2.05,r*1.55,-r*1.5,first?1.12:1,{on:first||vo,dim:st==="vote"&&!vo?.5:1})});const R0=Math.ceil(o.length/per);return{look:[0,1.25+(R0-1)*.75,0],h:3.9+(R0-1)*1.8,w:per*2.15,el:.12}}
   if(st==="dead"){const s=v.sel,w=s&&elapsed()<REVEAL;if(!s){putBaby(0,0,0,0,1.2,"laugh","");return{look:[0,1.9,0],h:4.6,w:5,el:.08}}if(w){put(s,0,0,0,1.5,{shake:1});return{look:[0,2.3,0],h:5.3,w:5,el:.06,sus:1}}const r=v.out.find(o=>o[0]===s)[1];if(r==="c"){putBaby(0,-.95,0,0,1.02,"laugh","",.35);put(s,1.65,0,.3,1,{dim:.4,ry:-.3})}else putBaby(0,0,0,.2,1.25,"cry",picOf(s));return{look:[0,1.9,0],h:4.5,w:5,el:.08,pop:r!=="c"}}
   podiumAt();const im=v.duel?[]:v.order.filter(id=>v.r[id]!=="c").slice(0,2);if(v.duel)putBaby(0,-4.2,0,1,.66,v.right.length?"laugh":"cry","",.45);im.forEach((id,i)=>putBaby(i,i?4.2:-4.2,0,1,.66,v.win==="c"?"cry":"laugh",picOf(id),i?-.45:.45));return{look:[0,2.6,0],h:6.6,w:10,el:.1}},
@@ -1150,7 +1151,7 @@ const link=()=>location.href.split(/[?#]/)[0]+"?r="+code;
 const qr=()=>{const q=qrcode(0,"M");q.addData(link());q.make();return q.createSvgTag({scalable:true,margin:2})};
 const confetti=()=>`<div class="conf" aria-hidden="true">${Array.from({length:44},(_,i)=>`<i style="left:${(i*37)%100}%;background:${COL[i%8]};animation-delay:calc(var(--t) + ${(i*83)%900}ms)"></i>`).join("")}</div>`;
 const elapsed=()=>Date.now()-phaseAt;
-const LOGO=`<h1 class="logo" aria-label="Jeu Trop Fun"><span>Jeu</span><span>Trop</span><span>Fun</span></h1>`;
+const LOGO=`<h1 class="logo" aria-label="Zgeg à l'air"><span>Zgeg</span><span>à</span><span>l'air</span></h1>`;
 const mePic=()=>`<div class="me">${me.pic?`<svg viewBox="0 0 100 120" aria-hidden="true">${hatBody(0,me.pic.d)}</svg>`:face(0)}<div><button class="a3" data-a="cam">${me.pic?"Refaire ma photo":"Prendre ma tête en photo"}</button><button data-a="${me.pic?"nopic":"gal"}">${me.pic?"Enlever la photo":"Choisir une photo"}</button></div></div>`;
 const podium=()=>{const t=[...view.p].sort((a,b)=>b.s-a.s).slice(0,3);return `<div class="pod">${[1,0,2].map(i=>t[i]?`<div class="r${1+t.filter(x=>x.s>t[i].s).length}" style="--d:${[1300,650,0][i]}ms">${av(t[i].id)}${esc(t[i].n)}<p>${pt(t[i].s)} pts</p></div>`:"<div></div>").join("")}</div>`};
 const imps=()=>view.order.filter(id=>view.r[id]!=="c");
@@ -1186,7 +1187,7 @@ return `<div class="hero">${LOGO}${crowd()}</div><div class="side">${err}${urlCo
 :`<div class="block solo"><h3>Jouer sur cet appareil</h3>${nm0}<div class="row"><input id="code" class="grow" maxlength="5" placeholder="Code" aria-label="Code de la partie, 5 lettres" autocomplete="off" autocapitalize="characters"><button class="a2" data-a="join">Rejoindre</button></div><button class="alt" data-a="create">Créer une partie sans télé</button></div>
 <div class="block screen"><button class="go" data-a="tv">Cet écran est la télé</button><p class="dim">La télé affiche les jeux et ne joue pas. Vos téléphones sont les manettes.</p></div>`}</div>`},
 photo(){return `<h2 class="mid">Cadre ta tête</h2><canvas id="cv" width="${S}" height="${S}"></canvas><p class="mid dim">Glisse pour déplacer</p><label for="zoom">Zoom</label><input id="zoom" type="range" min="1" max="4" step=".05" value="${shot.z}"><div class="dock"><div class="row"><button class="alt" data-a="shotno">Annuler</button><button class="alt" data-a="cam">Reprendre</button></div><button class="go" data-a="shotok">C'est moi</button></div>`},
-wait(){const slow=Date.now()-since>9000,up=nets.some(n=>n.up());return `<div class="fill"><h2 class="mid">${up?"On cherche la partie "+esc(code):"Connexion…"}</h2>${baby("sly","","big")}
+wait(){const slow=Date.now()-since>9000,up=nets.some(n=>n.up());return `<div class="fill"><h2 class="mid">${up?"On cherche la partie "+esc(code):"Connexion…"}</h2>${potato(0,"big pt")}
 ${slow?`<p class="mid">${up?"Personne ne répond. Vérifie le code, et que la partie est ouverte sur la télé ou chez l'hôte.":"Le serveur ne répond pas. Vérifie ton wifi ou passe en 4G."}</p><p class="dim mid">${netLine()}</p>`:""}</div><button class="alt" data-a="leave">Annuler</button>`},
 /* Étape 1 : tout le monde entre */
 lobby(){const n=view.p.length,h=boss();
@@ -1227,7 +1228,7 @@ const tbar=(l,h,r="")=>`<header><div class="hl"><span class="tag">${l[0]}</span>
 const foot=(h,t,dis,k="")=>`<footer><p class="dim">${view.chef?`${chefName()} est chef de partie. `:""}${view.ph==="lobby"&&!view.menu?netLine()+". "+FX.why()+".":"Code "+code+"."}</p><button data-a="mute">${snd.muted()?"Remettre le son":"Couper le son"}</button>${view.ph==="lobby"?(view.menu?`<button data-h="menu" data-k="0">Joueurs</button>`:ask("quit","Fermer",'data-a="quit"').replace('"alt"','""')):stop().replace('"alt"','""')}<button class="go" data-h="${h}" ${k?`data-k="${k}"`:""} ${dis?"disabled":""}>${t}</button></footer>`;
 const T={
 lobby(){const n=view.p.length;return `<div class="two"><section>${LOGO}<div class="join"><div class="qr">${qr()}</div><div class="say">Scanne avec ton téléphone, ou tape ce code</div>${codeBox()}</div></section>
-<section class="stage cy" data-f3>${n?`<span class="tag">${many(n,"joueur")}</span>${faces(view.p.map(p=>p.id),id=>P(id).on?"":"no")}`:`${baby("sly","","big")}<h2>Qui ose entrer&nbsp;?</h2>`}</section></div>${foot("menu",n<2?"Encore "+(2-n)+" joueur"+(n?"":"s"):"Tout le monde est là",n<2,"1")}`},
+<section class="stage cy" data-f3>${n?`<span class="tag">${many(n,"joueur")}</span>${faces(view.p.map(p=>p.id),id=>P(id).on?"":"no")}`:`${potato(1,"big pt")}<h2>Qui ose entrer&nbsp;?</h2>`}</section></div>${foot("menu",n<2?"Encore "+(2-n)+" joueur"+(n?"":"s"):"Tout le monde est là",n<2,"1")}`},
 menu(){const [t,dis]=launch();return `<header><div class="hl">${LOGO.replace("logo","logo sm")}</div><h2 class="pl">À quoi on joue&nbsp;?</h2><div class="hr mini"><span>Pas encore entré&nbsp;?<b>${code}</b></span><div class="qr">${qr()}</div></div></header>${tiles()}<div class="strip">${faces(view.p.map(p=>p.id),id=>P(id).on?"":"no",()=>"",view.p.length>12?8:11)}</div>${foot("deal",t,dis)}`},
 talk(){const a=live(),k=Math.max(0,a.indexOf(view.start)),o=[...a.slice(k),...a.slice(0,k)];return `${tbar([short("under"),"Tour "+view.round],esc(P(view.start).n)+" commence")}<section class="stage" data-f3 style="flex:1;display:flex;min-height:0">${faces(o)}</section><p class="pill low">${view.duel?"Un indice chacun. Vous avez peut-être le même mot, peut-être pas.":"Regarde ton mot sur ton téléphone, puis donne un indice à voix haute, dans cet ordre."}</p>${foot("vote",view.duel?"Passer au pari":"Passer au vote")}`},
 vote(){const a=live(),n=a.filter(id=>!view.voted.includes(id)).length;return `${tbar([short("under"),"Tour "+view.round],view.duel?"Même mot ou pas&nbsp;?":"Qui est l'imposteur&nbsp;?")}<section class="stage" data-f3 style="flex:1;display:flex;min-height:0">${faces(a,id=>view.voted.includes(id)?"ok":"no",id=>`<span>${view.voted.includes(id)?"a voté":"réfléchit…"}</span>`)}</section><p class="pill low">${n>1?`Encore ${n} votes attendus.`:"Encore un vote attendu."} Tout se passe sur vos téléphones.</p>${foot("close","Clore le vote",!view.voted.length)}`},

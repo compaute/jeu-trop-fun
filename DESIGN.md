@@ -1,5 +1,5 @@
 ---
-name: Jeu Trop Fun
+name: "Zgeg à l'air"
 description: Party game arcade néo-brutaliste, télé et téléphones
 colors:
   fond: "#0E0E14"
