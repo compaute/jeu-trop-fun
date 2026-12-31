@@ -48,6 +48,8 @@ li .n{flex:1;overflow-wrap:anywhere}li svg{width:44px;flex:none}li b{font-size:2
 @media (prefers-reduced-motion:no-preference){.pop{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}@keyframes pop{from{transform:scale(.6)}}}
 </style></head><body>
 <main id="app"></main>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/nostr-tools@2.10.4/lib/nostr.bundle.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
 <script>
@@ -90,21 +92,52 @@ ${at(-8,78,1.15,1,3)}${at(72,66,1.15,4,3)}${at(218,66,1.15,6,-3)}${at(300,78,1.1
 
 
 
-/* ---------- Réseau : chaque message part sur trois serveurs relais, les doublons sont ignorés ---------- */
-const BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://mqtt.eclipseprojects.io/mqtt"];
-let links=[],seenIds=new Set();
-const topic=(...a)=>["undercover-nye27",code,...a].join("/");
-function connect(sub,onMsg){
-  links.forEach(c=>c.end(true));
-  links=BROKERS.map(u=>{const c=mqtt.connect(u,{clientId:"uc"+uid(),keepalive:20,reconnectPeriod:2000,connectTimeout:8000,clean:true});
-    c.on("connect",()=>{c.subscribe(sub,{qos:1},()=>{if(!H)hello()});draw()});
-    c.on("close",()=>draw());c.on("error",()=>{});
-    c.on("message",(t,b)=>{let m;try{m=JSON.parse(b.toString())}catch{return}
-      if(m.mid){if(seenIds.has(m.mid))return;seenIds.add(m.mid);if(seenIds.size>800)seenIds=new Set([...seenIds].slice(-300))}onMsg(m)});
-    return c});
+/* ---------- Réseau : trois méthodes indépendantes, une seule suffit ----------
+   direct : liaison entre téléphones (PeerJS) ; nostr et mqtt : relais publics.
+   Chacun répond par les chemins où il a entendu l'autre récemment. */
+const MQTT=["wss://broker.emqx.io:8084/mqtt","wss://broker.hivemq.com:8884/mqtt","wss://mqtt.eclipseprojects.io/mqtt"];
+const NOSTR=["wss://relay.damus.io","wss://nos.lol","wss://relay.primal.net","wss://relay.snort.social","wss://offchain.pub"];
+const PEER={};
+let nets=[],seenIds=new Set(),heard={},lastNet="";
+const topic=(...a)=>["cadum-nye27",code,...a].join("/");
+const inbox=()=>H?topic("in"):topic("to",me.id);
+const mqttNet=(url,rx)=>{const c=mqtt.connect(url,{clientId:"uc"+uid(),keepalive:20,reconnectPeriod:4000,connectTimeout:8000,clean:true});
+  c.on("connect",()=>{c.subscribe(inbox(),{qos:1},()=>{if(!H)hello()});netChange()});c.on("close",()=>netChange());c.on("error",()=>{});c.on("message",(t,b)=>rx(b.toString()));
+  return{up:()=>c.connected,send:(id,x)=>c.publish(id?topic("to",id):topic("in"),x,{qos:1}),stop:()=>c.end(true),kick:()=>{if(!c.connected)c.reconnect()}}};
+const nostrNet=(url,rx)=>{const sk=NostrTools.generateSecretKey(),KIND=21327,box=inbox();let ws,dead=false,open=false,t;
+  const go=()=>{if(dead)return;clearTimeout(t);try{ws=new WebSocket(url)}catch{return}const w=ws;
+    w.onopen=()=>{open=true;w.send(JSON.stringify(["REQ","c",{kinds:[KIND],"#t":[box],since:Math.floor(Date.now()/1000)-20}]));netChange();if(!H)setTimeout(hello,250)};
+    w.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch{return}if(m[0]==="EVENT"&&m[2])rx(m[2].content)};
+    w.onclose=()=>{if(w!==ws)return;open=false;netChange();clearTimeout(t);if(!dead)t=setTimeout(go,4000)}};
+  go();
+  return{up:()=>open&&ws.readyState===1,stop(){dead=true;clearTimeout(t);ws?.close()},kick(){if(ws?.readyState>1)go()},
+    send(id,x){ws.send(JSON.stringify(["EVENT",NostrTools.finalizeEvent({kind:KIND,created_at:Math.floor(Date.now()/1000),tags:[["t",id?topic("to",id):topic("in")]],content:x},sk)]))}}};
+const peerNet=rx=>{const host=!!H,hid="cadum27-"+code.toLowerCase(),conns={};let peer,conn,dead=false,at=0,t;
+  const again=()=>{clearTimeout(t);if(!dead)t=setTimeout(start,4000)};
+  const start=()=>{if(dead)return;try{peer?.destroy()}catch{}conn=null;const p=peer=host?new Peer(hid,PEER):new Peer(PEER);
+    p.on("open",()=>{netChange();if(!host)dial()});
+    p.on("connection",c=>c.on("data",x=>{try{conns[JSON.parse(x).id]=c}catch{return}rx(x)}));
+    p.on("disconnected",()=>{netChange();if(p===peer&&!dead&&!p.destroyed)setTimeout(()=>{if(p===peer&&!p.destroyed&&p.disconnected)try{p.reconnect()}catch{again()}},2000)});
+    p.on("error",e=>{if(p!==peer)return;netChange();if(e.type!=="peer-unavailable"&&!(host?Object.values(conns).some(c=>c.open):conn?.open))again()})};
+  const dial=()=>{at=Date.now();if(!peer?.open)return;try{conn?.close()}catch{}const c=conn=peer.connect(hid,{reliable:true,serialization:"raw"});if(!c)return;
+    c.on("open",()=>{netChange();hello()});c.on("data",rx);c.on("close",()=>{if(c===conn)netChange()})};
+  start();const w=host?0:setInterval(()=>{if(!conn?.open&&Date.now()-at>9000)dial()},3000);
+  return{up:()=>host?!!peer?.open:!!conn?.open,stop(){dead=true;clearInterval(w);clearTimeout(t);try{peer?.destroy()}catch{}},kick(){if(!host&&peer?.open&&!conn?.open)dial()},
+    send(id,x){const c=host?conns[id]:conn;if(c?.open)c.send(x)}}};
+function connect(onMsg){
+  nets.forEach(n=>n.stop());nets=[];heard={};
+  const add=(kind,make)=>{const n={kind};try{Object.assign(n,make(x=>{let m;try{m=JSON.parse(x)}catch{return}
+      const from=H?String(m.id||""):"h";(heard[from]=heard[from]||new Map()).set(n,Date.now());
+      if(m.mid){if(seenIds.has(m.mid))return;seenIds.add(m.mid);if(seenIds.size>800)seenIds=new Set([...seenIds].slice(-300))}onMsg(m)}));nets.push(n)}catch(e){console.warn(kind,e)}};
+  add("direct",peerNet);NOSTR.forEach(u=>add("relais",rx=>nostrNet(u,rx)));MQTT.forEach(u=>add("secours",rx=>mqttNet(u,rx)));
 }
-const online=()=>links.some(c=>c.connected);
-const send=(t,m)=>{const s=JSON.stringify({...m,mid:uid()});links.forEach(c=>{if(c.connected)c.publish(t,s,{qos:1})})};
+const fresh=k=>[...(heard[k]||[])].filter(([n,t])=>Date.now()-t<14000&&n.up()).map(([n])=>n);
+/* id = joueur visé (hôte) ou null (joueur vers hôte) */
+const send=(id,m)=>{const x=JSON.stringify({...m,mid:uid()}),up=nets.filter(n=>n.up());let via=fresh(id||"h");
+  via=via.length?via.sort((a,b)=>nets.indexOf(a)-nets.indexOf(b)).slice(0,3):up;via.forEach(n=>{try{n.send(id,x)}catch{}})};
+const online=()=>H?nets.some(n=>n.up()):!view||fresh("h").length>0;
+const netLine=()=>["direct","relais","secours"].map(k=>{const a=nets.filter(n=>n.kind===k);return `${k} ${a.filter(n=>n.up()).length}/${a.length}`}).join(", ");
+let netT;function netChange(){clearTimeout(netT);netT=setTimeout(()=>{if(!code)return;const k=online()+(!view||view.ph==="lobby"||!online()?netLine():"");if(k!==lastNet){lastNet=k;draw()}},150)}
 
 /* ---------- Identité et session ---------- */
 let me=store.get("me")||{id:uid(),n:""};store.set("me",me);
@@ -117,7 +150,7 @@ const pl=id=>H.p.find(p=>p.id===id),role=id=>H.g.r[id];
 const alive=()=>H.g.order.filter(id=>!H.g.out.includes(id));
 const maxImp=()=>Math.max(1,Math.floor((H.p.length-1)/2));
 const pairs=()=>H.packs.flatMap(k=>(k==="perso"?H.custom.split("\n"):PACKS[k][1].split("|")).map(l=>l.split("/").map(x=>x.trim())).filter(a=>a.length===2&&a[0]&&a[1]&&a[0]!==a[1]));
-const isOn=id=>id===me.id||Date.now()-(seen[id]||0)<16000;
+const isOn=id=>id===me.id||Date.now()-(seen[id]||0)<18000;
 function fix(){while(H.uc+H.w>maxImp()){if(H.w)H.w--;else H.uc--}}
 function addPlayer(id,n){
   n=String(n||"").trim().slice(0,16)||"Invité";let p=pl(id);
@@ -163,7 +196,7 @@ function viewFor(id){
   if(H.ph==="end")Object.assign(v,{c:g.c,u:g.u,r:g.r,win:g.win,pts:g.pts,guess:g.guess});
   return v;
 }
-function push(){H.seq=Math.max(H.seq+1,Date.now());store.set("host",H);H.p.forEach(p=>{if(p.id!==me.id)send(topic("to",p.id),{v:viewFor(p.id)})});view=viewFor(me.id);draw()}
+function push(){H.seq=Math.max(H.seq+1,Date.now());store.set("host",H);H.p.forEach(p=>{if(p.id!==me.id)send(p.id,{v:viewFor(p.id)})});view=viewFor(me.id);draw()}
 
 /* Ce que n'importe quel joueur peut faire */
 function act(id,m){
@@ -174,36 +207,36 @@ function act(id,m){
 function hostMsg(m){
   const id=String(m.id||"");if(!/^[0-9a-f]{16}$/.test(id))return;const was=isOn(id);seen[id]=Date.now();
   if(m.t==="join"){addPlayer(id,m.n);return push()}
-  if(!pl(id))return send(topic("to",id),{kicked:1});
+  if(!pl(id))return send(id,{kicked:1});
   if(m.t==="bye"){if(H.ph==="lobby"){H.p=H.p.filter(p=>p.id!==id);fix()}seen[id]=0;return push()}
   if(m.t==="act"){if(act(id,m))push();return}
   if(!was)return push();
-  if(m.seq!==H.seq)send(topic("to",id),{v:viewFor(id)});
+  send(id,m.seq!==H.seq?{v:viewFor(id)}:{ok:1});
 }
 /* Ce que seul l'hôte peut faire */
 const HOST={
 deal,vote(){H.g.votes={};H.ph="vote"},close:closeVote,back(){H.ph="talk"},
 go(){const g=H.g;if(g.sel&&g.guess?.ok)win("w",g.sel);else if(g.sel)after();else talk()},
 lobby(){H.ph="lobby";H.g=null;fix()},
-del(k){H.p=H.p.filter(p=>p.id!==k);fix();send(topic("to",k),{kicked:1})},
+del(k){H.p=H.p.filter(p=>p.id!==k);fix();send(k,{kicked:1})},
 less(k){H[k]--},more(k){H[k]++},pack(k){H.packs=H.packs.includes(k)?H.packs.filter(x=>x!==k):[...H.packs,k]},
 zero(){H.p.forEach(p=>p.s=0)}};
 
-function openHost(h){H=h;code=h.code;view=viewFor(me.id);connect(topic("in"),hostMsg);push()}
+function openHost(h){H=h;code=h.code;view=viewFor(me.id);connect(hostMsg);push()}
 function create(){const L="ABCDEFGHJKLMNPRSTUVWXYZ";openHost({code:Array.from({length:5},()=>L[rnd(L.length)]).join(""),host:me.id,seq:0,ph:"lobby",p:[{id:me.id,n:me.n,s:0,f:0}],uc:1,w:0,packs:["manga","film","serie","jeu","musique","anime"],custom:"",used:store.get("used")||[],g:null})}
 
 /* ---------- Joueur ---------- */
 let joined=false;
-const hello=()=>send(topic("in"),joined?{t:"hi",id:me.id,seq:view?.seq}:{t:"join",id:me.id,n:me.n});
+const hello=()=>send(null,joined?{t:"hi",id:me.id,seq:view?.seq}:{t:"join",id:me.id,n:me.n});
 function join(c){code=c;H=null;view=null;joined=false;note="";since=Date.now();store.set("room",c);
-  connect(topic("to",me.id),m=>{
+  connect(m=>{
     if(m.kicked){leave("Tu n'es plus dans cette partie.");return}
     if(m.v&&(!view||m.v.seq>view.seq)){joined=true;const same=view&&JSON.stringify({...view,seq:0})===JSON.stringify({...m.v,seq:0});view=m.v;if(!same)draw()}});
   draw()}
-function leave(t=""){links.forEach(c=>c.end());links=[];store.set("room",null);if(H){store.set("used",H.used);store.set("host",null)}H=null;view=null;code=null;joined=false;note=t;sure=false;draw()}
-const doAct=(a,k)=>{const m={t:"act",a,k,id:me.id,r:view.round};if(H){if(act(me.id,m))push()}else send(topic("in"),m)};
+function leave(t=""){nets.forEach(n=>n.stop());nets=[];lastNet="";store.set("room",null);if(H){store.set("used",H.used);store.set("host",null)}H=null;view=null;code=null;joined=false;note=t;sure=false;draw()}
+const doAct=(a,k)=>{const m={t:"act",a,k,id:me.id,r:view.round};if(H){if(act(me.id,m))push()}else send(null,m)};
 setInterval(()=>{if(H){const now=JSON.stringify(H.p.map(p=>isOn(p.id)));if(now!==setInterval.last){setInterval.last=now;push()}}
-  else if(code){if(online())hello();if(!view)draw()}},4000);
+  else if(code){hello();if(!view)draw();else netChange()}},4000);
 
 /* ---------- Écrans ---------- */
 const NAME={c:"Civil",u:"Undercover",w:"Mister White"};
@@ -223,10 +256,10 @@ home(){return `<h1>Qui est le gros bébé Cadum qui ment ?</h1>${crowd()}<p>Tou
 <label for="name">Ton prénom</label><input id="name" maxlength="16" value="${esc(me.n)}" placeholder="Prénom" autocomplete="off">
 ${urlCode?`<button class="go" data-a="join" data-k="${urlCode}">Rejoindre la partie ${urlCode}</button><button class="alt" data-a="create">Créer une autre partie</button>`
 :`<button class="go" data-a="create">Créer une partie</button><label for="code">Ou rejoins avec un code</label><div class="row"><input id="code" class="grow" maxlength="5" placeholder="5 lettres" autocomplete="off" autocapitalize="characters"><button data-a="join">Rejoindre</button></div>`}`},
-wait(){const slow=Date.now()-since>9000;return `<h2 class="mid">${online()?"On cherche la partie "+esc(code):"Connexion…"}</h2>${face(1,"big",3)}
-${slow?`<p class="mid">${online()?"Personne ne répond. Vérifie le code, et que l'hôte a la page ouverte sur son téléphone.":"Le serveur ne répond pas. Vérifie ton wifi ou passe en 4G."}</p>`:""}<button class="alt push" data-a="leave">Annuler</button>`},
+wait(){const slow=Date.now()-since>9000;return `<h2 class="mid">${nets.some(n=>n.up())?"On cherche la partie "+esc(code):"Connexion…"}</h2>${face(1,"big",3)}
+${slow?`<p class="mid">${nets.some(n=>n.up())?"Personne ne répond. Vérifie le code, et que l'hôte a la page ouverte sur son téléphone.":"Le serveur ne répond pas. Vérifie ton wifi ou passe en 4G."}</p><p class="dim mid">${netLine()}</p>`:""}<button class="alt push" data-a="leave">Annuler</button>`},
 lobby(){const n=view.p.length,h=isHost(),m=h&&maxImp(),np=h&&pairs().length;
-return `<h2>Partie ${code}</h2>${h?`<div class="qr">${qr()}</div><p class="mid">Scannez, tapez votre prénom, c'est tout.</p><button class="alt" data-a="copy">Copier le lien</button>`:`<p>Tu es dedans. ${hostName()} lance quand tout le monde est là.</p>`}
+return `<h2>Partie ${code}</h2>${h?`<div class="qr">${qr()}</div><p class="mid">Scannez, tapez votre prénom, c'est tout.</p><button class="alt" data-a="copy">Copier le lien</button><p class="dim mid">${online()?"Connecté : "+netLine():""}</p>`:`<p>Tu es dedans. ${hostName()} lance quand tout le monde est là.</p>`}
 <h3>${n} joueur${n>1?"s":""}</h3>${list(view.p.map(p=>p.id),id=>(P(id).s?`<b>${P(id).s} pts</b>`:"")+(h&&id!==me.id?`<button class="x" data-h="del" data-k="${id}" aria-label="Retirer ${esc(P(id).n)}">×</button>`:""))}
 ${h?`<h3>Imposteurs</h3>${[["uc","Undercover","a un mot différent"],["w","Mister White","n'a aucun mot et le sait"]].map(([k,t,d])=>`<div class="row step"><span class="grow">${t}<br><span class="dim">${d}</span></span><button data-h="less" data-k="${k}" aria-label="Moins de ${t}" ${H[k]<=(k==="uc"?1:0)?"disabled":""}>−</button><b>${H[k]}</b><button data-h="more" data-k="${k}" aria-label="Plus de ${t}" ${H.uc+H.w>=m?"disabled":""}>+</button></div>`).join("")}
 ${n<5?`<p class="dim">À partir de 5 joueurs, tu peux mettre 2 imposteurs.</p>`:""}
@@ -258,10 +291,12 @@ return `<h2>${{c:"Les civils gagnent",u:nu>1?"Les Undercover gagnent":"L'Underco
 ${isHost()?`<button class="go push" data-h="deal">Manche suivante</button><button class="alt" data-h="lobby">Joueurs et réglages</button>`:wait(`${hostName()} lance la manche suivante.`)}`}
 };
 let last="";
+let later=false;
 function draw(){
+  if($("#hold.on")&&view?.ph==="talk"&&last===view.ph+view.round){later=true;return}later=false;
   const k=!code?"home":!view?"wait":view.ph,f=document.activeElement,id=f&&/INPUT|TEXTAREA/.test(f.tagName)?f.id:"",val=id&&f.value,sel=id&&[f.selectionStart,f.selectionEnd];
   const vals=[...app.querySelectorAll("input")].map(e=>[e.id,e.value]);
-  app.innerHTML=(code&&view&&!online()?`<p class="card">Connexion perdue, on réessaie…</p>`:"")+V[k]();
+  app.innerHTML=(code&&view&&!online()?`<p class="card">Connexion en cours…<br>${netLine()}</p>`:"")+V[k]();
   const key=k+(view?.round||"");
   if(key===last){vals.forEach(([i,v])=>{const e=document.getElementById(i);if(e&&v)e.value=v});if(id){const e=document.getElementById(id);if(e){e.value=val;e.focus({preventScroll:true});try{e.setSelectionRange(...sel)}catch{}}}}
   else scrollTo(0,0);last=key;
@@ -275,7 +310,7 @@ create(){if(named())create()},
 join(k){const c=(k||$("#code").value).toUpperCase().replace(/[^A-Z]/g,"");if(c.length!==5){$("#code").focus();return}if(!named())return;
   const h=store.get("host");h&&h.code===c?openHost(h):join(c)},
 leave(){leave()},
-quit(){if(!sure){sure=true;draw();return}if(H)H.p.forEach(p=>p.id!==me.id&&send(topic("to",p.id),{kicked:1}));else send(topic("in"),{t:"bye",id:me.id});setTimeout(()=>leave(),300)},
+quit(){if(!sure){sure=true;draw();return}if(H)H.p.forEach(p=>p.id!==me.id&&send(p.id,{kicked:1}));else send(null,{t:"bye",id:me.id});setTimeout(()=>leave(),300)},
 async copy(_,b){try{await navigator.clipboard.writeText(link());b.textContent="Lien copié"}catch{b.textContent=link()}}};
 app.addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.disabled)return;awake();const d=b.dataset;if(d.a!=="quit")sure=false;
   if(d.a)A[d.a](d.k,b);else if(d.h&&H){HOST[d.h](d.k);push()}else if(d.v)doAct("vote",d.v)});
@@ -283,12 +318,12 @@ app.addEventListener("submit",e=>{e.preventDefault();const v=$("#guess").value.t
 app.addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.target.id==="name"||e.target.id==="code")){e.preventDefault();app.querySelector(e.target.id==="code"?'[data-a=join]':".go").click()}});
 app.addEventListener("input",e=>{if(e.target.id==="custom"&&H){H.custom=e.target.value;store.set("host",H);const ok=H.p.length>=3&&pairs().length,b=$("#start");b.disabled=!ok;if(H.p.length>=3)b.textContent=ok?"Distribuer les mots":"Choisis des mots"}});
 const show=on=>{const h=$("#hold");if(!h||h.classList.contains("on")===on)return;h.classList.toggle("on",on);
-  h.innerHTML=!on?"<span>Mot caché.<br>Maintiens pour le revoir</span>":view.white?`<span class="word">Mister White</span><span>Tu n'as pas de mot. Bluffe.</span>`:`<span>Ton mot</span><span class="word">${esc(view.word)}</span>`};
+  h.innerHTML=!on?"<span>Mot caché.<br>Maintiens pour le revoir</span>":view.white?`<span class="word">Mister White</span><span>Tu n'as pas de mot. Bluffe.</span>`:`<span>Ton mot</span><span class="word">${esc(view.word)}</span>`;if(!on&&later)draw()};
 app.addEventListener("pointerdown",e=>{if(e.target.closest("#hold"))show(true)});
 for(const t of["pointerup","pointercancel","blur","keyup"])addEventListener(t,()=>show(false));
 app.addEventListener("contextmenu",e=>{if(e.target.closest("#hold"))e.preventDefault()});
 app.addEventListener("keydown",e=>{if(e.target.id==="hold"&&(e.key===" "||e.key==="Enter")){e.preventDefault();show(true)}});
-document.addEventListener("visibilitychange",()=>{show(false);if(!document.hidden&&code){awake();links.forEach(c=>{if(!c.connected)c.reconnect()});if(!H)hello()}});
+document.addEventListener("visibilitychange",()=>{show(false);if(!document.hidden&&code){awake();nets.forEach(n=>n.kick());if(!H)hello()}});
 
 /* Reprise après un rechargement de page */
 const oldHost=store.get("host"),oldRoom=store.get("room");
