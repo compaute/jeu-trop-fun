@@ -48,7 +48,8 @@ Une borne d'arcade posée dans un salon : fond presque noir tramé de points, bl
 
 - Trois accents seulement. Rose : action principale et camp « accusé, différent, imposteur ». Bleu : camp « acquitté, même mot, civil ». Jaune : tension, tour de jeu, gains.
 - Le texte posé sur un accent est toujours noir, jamais blanc.
-- Chaque jeu a une couleur dominante (`--g`) : Gros bébé Cadum rose, Qui a écrit ça ? bleu, La Patate Chaude jaune, Enchères de Savoir blanc et jaune, Le Dessin Saboté rose, Le Tribunal des Preuves bleu.
+- Chaque jeu a une couleur dominante (`--g`) : Gros bébé Cadum rose, Qui a écrit ça ? bleu, La Patate Chaude jaune, Enchères de Savoir blanc et jaune, Le Dessin Saboté bleu, Le Tribunal des Preuves rose, Le Bonneteau blanc et jaune sur feutre `#0F382A`, Le Démineur jaune.
+- Chiffres du démineur : 1 `#05D9E8`, 2 `#4ADE80`, 3 `#FFBE0B`, 4 et plus `#FF2A6D`.
 - Les huit couleurs des joueurs (`COL`) servent à reconnaître quelqu'un, pas à décorer l'interface.
 
 ## Typography
@@ -74,7 +75,17 @@ Coins de 14 px, étiquettes de 9 px. Les autocollants (gain, tampon, logo) sont 
 - `.tile` : affiche d'un jeu dans le menu, double contour blanc quand elle est choisie.
 - `.gain` : autocollant « +100 points ».
 - `.pol` : polaroid des dessins.
-- Scènes 3D : `MeshToonMaterial` à trois paliers, contour noir par coque inversée, une `DirectionalLight` et une `HemisphereLight`, `ACESFilmicToneMapping`. Les couleurs sont corrigées (`tc`) pour rester celles du thème après le tone mapping. Aucun bloom.
+- `[data-n]` : compteur qui roule jusqu'à sa valeur puis rebondit une fois.
+- `#wipe` : volet de couleur entre deux manches, télé seulement. `#vig` : vignette rose dans les 5 dernières secondes. `#net` : état d'envoi sur téléphone.
+- `.mine` : grille du démineur. Le doigt vise, le bouton « Creuser » confirme.
+- Scènes 3D : `MeshToonMaterial` à trois paliers, contour noir par coque inversée, une `DirectionalLight` et une `HemisphereLight`, `ACESFilmicToneMapping`. Les couleurs sont corrigées (`tc`) pour rester celles du thème après le tone mapping. Aucun bloom sur l'image entière : un halo ciblé (`halo`) pour la balle et les explosions.
+
+## Motion
+
+- Un effet fort par moment clé : victoire, mine, explosion, verdict. Le reste se limite à un ressort court à l'entrée.
+- Secousse amortie en moins d'une seconde. Arrêt sur image de 160 ms à l'impact d'une mine.
+- 0,8 à 0,9 seconde entre la dernière réponse et l'annonce (`hush`), pour que tout le monde suive.
+- « Réduire les animations » coupe secousses, flashs, confettis, volet et compteurs roulants. Le mélange du bonneteau reste animé, sans lui il n'y a plus de jeu.
 
 ## Do's and Don'ts
 

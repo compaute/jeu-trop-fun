@@ -12,7 +12,7 @@ Des potes adultes, réunis dans la même pièce pour une soirée, chacun avec so
 
 ## Product Purpose
 
-« Zgeg à l'air » réunit six jeux de soirée sur une télé, avec les téléphones comme manettes. Le premier, « Qui est le gros bébé Cadum qui ment ? », est un Undercover : tout le monde reçoit le même mot, sauf un joueur qui en a un proche et ne le sait pas. On donne des indices, on vote, on démasque. Première sortie : le Nouvel An 2026-2027. Il doit ensuite resservir aux prochaines soirées du groupe. C'est réussi si tout le monde joue sans explication et redemande une manche.
+« Zgeg à l'air » réunit huit jeux de soirée sur une télé, avec les téléphones comme manettes. Le premier, « Qui est le gros bébé Cadum qui ment ? », est un Undercover : tout le monde reçoit le même mot, sauf un joueur qui en a un proche et ne le sait pas. On donne des indices, on vote, on démasque. Première sortie : le Nouvel An 2026-2027. Il doit ensuite resservir aux prochaines soirées du groupe. C'est réussi si tout le monde joue sans explication et redemande une manche.
 
 ## Positioning
 
@@ -20,7 +20,7 @@ Chacun rejoint depuis son téléphone en scannant un QR code et en tapant un pr�
 
 ## Operating Context
 
-- Déroulement : accueil, salon (chacun entre par QR code), menu des six jeux une fois tout le monde là, partie, puis retour au menu.
+- Déroulement : accueil, salon (chacun entre par QR code), menu des huit jeux une fois tout le monde là, partie, puis retour au menu.
 - En soirée, sur téléphone, avec du bruit et peu d'attention disponible.
 - Une manche : mot secret, indices, vote, révélation du rôle, score. Les scores se cumulent d'une manche à l'autre.
 - Avec une télé : elle affiche le jeu et arbitre, sans être un joueur. Le premier joueur entré est chef de partie et pilote depuis son téléphone. Sans télé, le téléphone de celui qui crée la partie arbitre.
@@ -30,7 +30,11 @@ Chacun rejoint depuis son téléphone en scannant un QR code et en tapant un pr�
 ## Capabilities and Constraints
 
 - De 2 à 20 joueurs. À deux, Undercover et Le Dessin Saboté deviennent un pari (même mot ou pas), Qui a écrit ça ? mélange des confessions inventées par le jeu, et Le Tribunal des Preuves devient vrai ou faux entre l'accusé et l'autre joueur. La Patate Chaude et Enchères de Savoir gardent leurs règles. Rôles : Civil, Undercover, Mister White (sans mot, il peut tenter de deviner celui des civils quand il est éliminé).
-- Avec une télé, cinq autres jeux au choix du chef : Qui a écrit ça ?, La Patate Chaude, Enchères de Savoir, Le Dessin Saboté, Le Tribunal des Preuves. Tous partagent la même direction artistique (voir `DESIGN.md`) et ont chacun leur scène 3D (Three.js, chargé sur la télé seulement). Sans WebGL, la télé repasse en affichage 2D.
+- Avec une télé, sept autres jeux au choix du chef : Qui a écrit ça ?, La Patate Chaude, Enchères de Savoir, Le Dessin Saboté, Le Tribunal des Preuves, Le Bonneteau, Le Démineur. Tous partagent la même direction artistique (voir `DESIGN.md`) et ont chacun leur scène 3D (Three.js, chargé sur la télé seulement). Sans WebGL, la télé repasse en affichage 2D.
+- Le Bonneteau : la télé montre la balle, mélange trois gobelets de plus en plus vite, chacun parie 1, 2 ou 3 sur son téléphone (choix verrouillé). 100 points si c'est juste, 200 au dernier tour. La position de la balle ne part jamais sur les téléphones avant le verdict.
+- Le Démineur : une grille commune, chacun creuse à son tour en 20 secondes. 10 points par case ouverte, 100 maximum, multipliés par le combo (×2 après trois coups sûrs, ×3 après six). Une mine coûte 50 points et une gorgée, le combo retombe, la partie continue. Trop lent : le jeu creuse au hasard à ta place.
+- Mode Soirée (télé ou chef) : affiche ou masque toute mention de boire. Réduire les animations et couper le son : réglages propres à chaque appareil. Le son des téléphones est coupé par défaut.
+- Chaque envoi depuis un téléphone est confirmé par l'arbitre (« Envoi… », puis « Envoyé ») et renvoyé s'il se perd, sans compter double.
 - Les scores s'additionnent d'un jeu à l'autre. Undercover : 100 (Civil), 250 (Undercover), 300 (Mister White).
 - `stable.html` : version précédente, Undercover seul, gardée en secours.
 - Paquets : manga et anime, films, séries, jeux vidéo, musique, dessins animés, classiques, Nouvel An, entre potes, et mots écrits par l'hôte.
@@ -52,7 +56,7 @@ Chacun rejoint depuis son téléphone en scannant un QR code et en tapant un pr�
 ## Brand Commitments
 
 - Nom de l'ensemble : « Zgeg à l'air ». « Qui est le gros bébé Cadum qui ment ? » est le nom du jeu Undercover.
-- Les autres jeux : Qui a écrit ça ?, La Patate Chaude, Enchères de Savoir, Le Dessin Saboté, Le Tribunal des Preuves.
+- Les autres jeux : Qui a écrit ça ?, La Patate Chaude, Enchères de Savoir, Le Dessin Saboté, Le Tribunal des Preuves, Le Bonneteau, Le Démineur.
 - Langue : français, tutoiement, ton moqueur entre potes.
 
 ## Evidence on Hand
