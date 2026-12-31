@@ -1,0 +1,63 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+
+Des potes adultes, réunis dans la même pièce pour une soirée, chacun avec son propre téléphone. Ils veulent entrer dans la partie en quelques secondes et enchaîner les manches. L'un d'eux est l'hôte : il crée la partie, règle les paquets de mots et fait avancer la manche.
+
+## Product Purpose
+
+« Qui est le gros bébé Cadum qui ment ? » est un jeu de soirée d'imposteur. Tout le monde reçoit le même mot, sauf un joueur qui en a un proche et ne le sait pas. On donne des indices, on vote, on démasque. Première sortie : le Nouvel An 2026-2027. Il doit ensuite resservir aux prochaines soirées du groupe. C'est réussi si tout le monde joue sans explication et redemande une manche.
+
+## Positioning
+
+Chacun rejoint depuis son téléphone en scannant un QR code et en tapant un prénom : ni appli, ni compte.
+
+## Operating Context
+
+- En soirée, sur téléphone, avec du bruit et peu d'attention disponible.
+- Une manche : mot secret, indices, vote, révélation du rôle, score. Les scores se cumulent d'une manche à l'autre.
+- Avec une télé : elle affiche le jeu et arbitre, sans être un joueur. Le premier joueur entré est chef de partie et pilote depuis son téléphone. Sans télé, le téléphone de celui qui crée la partie arbitre.
+- La page de l'arbitre doit rester ouverte.
+- Chaque joueur peut se prendre en photo : sa tête remplace son personnage, et celle du bébé quand il est démasqué.
+
+## Capabilities and Constraints
+
+- De 3 à 20 joueurs. Rôles : Civil, Undercover, Mister White (sans mot, il peut tenter de deviner celui des civils quand il est éliminé).
+- Paquets : manga et anime, films, séries, jeux vidéo, musique, dessins animés, classiques, Nouvel An, entre potes, et mots écrits par l'hôte.
+- Un seul fichier `index.html`, sans étape de build, hébergé sur GitHub Pages (dépôt `compaute/jeu-trop-fun`).
+- Connexion par trois méthodes indépendantes (liaison directe, relais Nostr, serveurs MQTT de secours). Une seule suffit. Ce sont des services publics gratuits, sans garantie de disponibilité.
+- Prénoms, mots et photos sont chiffrés entre chaque joueur et l'arbitre. Les photos restent sur les appareils des joueurs de la partie.
+
+### À préserver
+
+- Rejoindre par QR code, sans compte.
+- Le vote secret, chacun sur son téléphone.
+- L'humour sans filtre est permis.
+
+### Non décidé
+
+- Les indices se donnent aujourd'hui à voix haute. Ce point n'a pas été retenu comme intouchable.
+- Aucun joueur à distance n'est prévu pour l'instant.
+
+## Brand Commitments
+
+- Nom : « Qui est le gros bébé Cadum qui ment ? »
+- Langue : français, tutoiement, ton moqueur entre potes.
+
+## Evidence on Hand
+
+- 449 paires de mots sur les six thèmes demandés, plus 110 paires dans les paquets classiques, Nouvel An et entre potes, toutes dans `index.html`.
+- Aucun retour de joueurs pour l'instant : ne pas en inventer.
+
+## Product Principles
+
+1. Entrer dans la partie doit prendre quelques secondes, sans rien installer.
+2. Le jeu se passe entre les gens : le téléphone distribue, compte et révèle, il ne remplace pas la discussion.
+3. Rien ne doit trahir un rôle avant la révélation.
+4. Une coupure de réseau ne doit jamais faire perdre la partie.
