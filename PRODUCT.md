@@ -29,6 +29,9 @@ Chacun rejoint depuis son téléphone en scannant un QR code et en tapant un pr�
 ## Capabilities and Constraints
 
 - De 3 à 20 joueurs. Rôles : Civil, Undercover, Mister White (sans mot, il peut tenter de deviner celui des civils quand il est éliminé).
+- Avec une télé, cinq autres jeux au choix du chef : Qui a écrit ça ?, La Patate Chaude, Enchères de Savoir, Le Dessin Saboté, Le Tribunal des Preuves. Chacun a sa propre direction artistique et sa scène 3D (Three.js, chargé sur la télé seulement). Sans WebGL, la télé repasse en affichage 2D.
+- Les scores s'additionnent d'un jeu à l'autre. Undercover : 100 (Civil), 250 (Undercover), 300 (Mister White).
+- `stable.html` : version précédente, Undercover seul, gardée en secours.
 - Paquets : manga et anime, films, séries, jeux vidéo, musique, dessins animés, classiques, Nouvel An, entre potes, et mots écrits par l'hôte.
 - Un seul fichier `index.html`, sans étape de build, hébergé sur GitHub Pages (dépôt `compaute/jeu-trop-fun`).
 - Connexion par trois méthodes indépendantes (liaison directe, relais Nostr, serveurs MQTT de secours). Une seule suffit. Ce sont des services publics gratuits, sans garantie de disponibilité.
