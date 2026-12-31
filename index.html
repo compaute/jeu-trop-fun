@@ -742,7 +742,7 @@ function padInit(){if(pad.tok!==view.round){Object.assign(pad,{s:[],cur:null,tok
 /* ---------- Scènes 3D de la télé (Three.js) ----------
    Chargées seulement sur la télé. Sans WebGL, les écrans HTML suffisent pour jouer. */
 const FX=(()=>{
-let T3,X={},R,world,cam,comp,bloomP,ok=false,state=0,lvl=0,cur=null,key="",keyAt=0,t=0,lastT=0,W=0,HH=0,shake=0,frame=null,repaint=[];
+let why="Chargement de la 3D",T3,X={},R,world,cam,comp,bloomP,ok=false,state=0,lvl=0,cur=null,key="",keyAt=0,t=0,lastT=0,W=0,HH=0,shake=0,frame=null,repaint=[];
 const hq=store.get("hq"),sc={},toks=new Map(),PI=Math.PI,sin=Math.sin,cos=Math.cos,rn=(a,b)=>a+Math.random()*(b-a);
 const damp=(a,b,k,d)=>a+(b-a)*(1-Math.exp(-k*d)),clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
 const ease=x=>1-Math.pow(1-clamp(x,0,1),4),bounce=x=>{x=clamp(x,0,1);const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
@@ -952,16 +952,16 @@ tribunal(){const g=new T3.Group();g.add(shell("#1a2f5c","#060b18"));
 };
 /* --- moteur --- */
 async function boot(){if(state)return;state=1;try{
- const c=$("#gl"),tst=document.createElement("canvas").getContext("webgl2");if(!tst)throw"webgl";T3=await import("three");const A="three/addons/";const [e,r,b,o,rm,rb]=await Promise.all(["postprocessing/EffectComposer.js","postprocessing/RenderPass.js","postprocessing/UnrealBloomPass.js","postprocessing/OutputPass.js","environments/RoomEnvironment.js","geometries/RoundedBoxGeometry.js"].map(f=>import(A+f)));X={RoundedBoxGeometry:rb.RoundedBoxGeometry};
+ const c=$("#gl"),tst=document.createElement("canvas").getContext("webgl2");if(!tst)throw"sans WebGL 2";T3=await import("three");const A="three/addons/";const [e,r,b,o,rm,rb]=await Promise.all(["postprocessing/EffectComposer.js","postprocessing/RenderPass.js","postprocessing/UnrealBloomPass.js","postprocessing/OutputPass.js","environments/RoomEnvironment.js","geometries/RoundedBoxGeometry.js"].map(f=>import(A+f)));X={RoundedBoxGeometry:rb.RoundedBoxGeometry};
  R=new T3.WebGLRenderer({canvas:c,antialias:false,powerPreference:"high-performance"});R.shadowMap.enabled=true;R.shadowMap.type=T3.PCFSoftShadowMap;R.toneMapping=T3.ACESFilmicToneMapping;R.toneMappingExposure=1.12;world=new T3.Scene();cam=new T3.PerspectiveCamera(32,16/9,.1,120);cam.position.set(0,3,16);
  const pg=new T3.PMREMGenerator(R);world.environment=pg.fromScene(new rm.RoomEnvironment(),.04).texture;const rt=new T3.WebGLRenderTarget(8,8,{samples:4,type:T3.HalfFloatType});comp=new e.EffectComposer(R,rt);comp.addPass(new r.RenderPass(world,cam));bloomP=new b.UnrealBloomPass(new T3.Vector2(8,8),.5,.55,.92);comp.addPass(bloomP);comp.addPass(new o.OutputPass());
  ok=true;lastT=performance.now();requestAnimationFrame(loop);draw();
  Promise.all(["700 40px Fraunces","italic 700 40px Fraunces",'700 40px "Space Mono"',"400 40px Anton",'700 40px "Cormorant Garamond"',"700 40px Caveat",'800 40px "Barlow Condensed"','400 40px "Titan One"',"900 40px Nunito"].map(f=>document.fonts.load(f).catch(()=>{}))).then(()=>repaint.forEach(x=>x.paint()));
- c.addEventListener("webglcontextlost",ev=>{ev.preventDefault();ok=false;draw()});c.addEventListener("webglcontextrestored",()=>{ok=true;draw()})}catch(err){console.warn("3D indisponible",err);state=2}}
+ c.addEventListener("webglcontextlost",ev=>{ev.preventDefault();ok=false;draw()});c.addEventListener("webglcontextrestored",()=>{ok=true;draw()})}catch(err){console.warn("3D indisponible",err);why=err==="sans WebGL 2"?"3D indisponible : ce navigateur n'a pas WebGL 2":"3D indisponible : fichiers non chargés";state=2;draw()}}
 function size(){const w=innerWidth,h=innerHeight,pr=[Math.min(devicePixelRatio||1,1.5),1,.85,.65][lvl];W=w;HH=h;R.setPixelRatio(pr);R.setSize(w,h,false);comp.setPixelRatio(pr);comp.setSize(w,h);cam.aspect=w/h;bloomP.enabled=lvl<2;R.shadowMap.enabled=lvl<3;world.traverse(m=>{if(m.material)[].concat(m.material).forEach(q=>q.needsUpdate=true)})}
 const vp={x:0,y:0,d:16,lx:0,ly:2,lz:0,el:.1,az:0};let slow=0,cnt=0;
 function loop(ts){requestAnimationFrame(loop);if(!H?.tv||!ok||document.hidden){lastT=ts;return}const raw=Math.max(0,(ts-lastT)/1000);lastT=ts;const d=Math.min(raw,hq?.5:.06);t+=d;
- if(!hq){cnt++;slow+=raw;if(cnt===75){const a=slow/75;if(a>.034&&lvl<3){lvl++;size()}else if(a>.11&&lvl===3){ok=false;state=3;draw()}cnt=slow=0}}
+ if(!hq){cnt++;slow+=raw;if(cnt===75){const a=slow/75;if(a>.034&&lvl<3){lvl++;size()}else if(a>.11&&lvl===3){ok=false;state=3;why="3D coupée : écran trop lent";draw()}cnt=slow=0}}
  if(W!==innerWidth||HH!==innerHeight)size();if(!cur||!frame)return;
  const el=$("[data-f3]"),b=el?el.getBoundingClientRect():{left:0,top:0,width:W,height:HH},bw=Math.max(80,b.width),bh=Math.max(80,b.height),tn=Math.tan(cam.fov*PI/360),D=Math.max(frame.h*HH/(bh*2*tn),frame.w*W/(bw*2*tn*cam.aspect)),k=frame.fast?5:vp.snap?999:2.6;vp.snap=false;
  vp.x=damp(vp.x,W/2-(b.left+bw/2),4,d);vp.y=damp(vp.y,HH/2-(b.top+bh/2),4,d);vp.d=damp(vp.d,D,k,d);vp.lx=damp(vp.lx,frame.look[0],k,d);vp.ly=damp(vp.ly,frame.look[1],k,d);vp.lz=damp(vp.lz,frame.look[2],k,d);vp.el=damp(vp.el,frame.el||.1,k,d);vp.az=damp(vp.az,frame.az||0,k,d);
@@ -977,7 +977,7 @@ function sync(){if(!H?.tv)return;if(!state)boot();if(!ok||!view)return;const m=v
  placed=new Set();const old=babyT;babyT=[];try{frame=s.lay(view)}catch(e){console.warn(e);frame=frame||{look:[0,2,0],h:5,w:8}}
  if(n==="fete"){if(nk){if(view.ph==="end"||m?.st==="final"){snd.win();burst(s.conf,-3,1,1,120);burst(s.conf,3,1,1,120)}if(view.ph==="vote")snd.whoosh();if(view.ph==="talk")snd.paper()}if(frame.sus&&!sus0)snd.roll(3.3);if(sus0&&!frame.sus&&view.ph==="dead"){shake=.6;frame.pop?(snd.win(),burst(s.conf,0,1.5,1,200)):snd.lose()}sus0=!!frame.sus}
  if(n==="ecrit"&&m.st==="verdict"&&nk)snd.roll(2.4);if(n==="dessin"&&m.st==="reveal"&&nk)snd.roll(2.4)}
-return{sync,ok:()=>ok&&!!H?.tv,dbg:()=>({state,lvl,key,t,calls:R?.info.render.calls,tris:R?.info.render.triangles})}})();
+return{why:()=>ok?"3D active"+(lvl?", qualité réduite":""):why,sync,ok:()=>ok&&!!H?.tv,dbg:()=>({state,lvl,key,t,calls:R?.info.render.calls,tris:R?.info.render.triangles})}})();
 /* ---------- Écrans ---------- */
 const NAME={c:"Civil",u:"Undercover",w:"Mister White"};
 let phaseAt=0,born={};
@@ -1052,7 +1052,7 @@ ${boss()?`<button class="go push" data-h="deal">Manche suivante</button><button 
 };
 /* Écran télé : rien de secret, tout se lit de loin */
 const faces=(ids,cls=()=>"",sub=()=>"")=>{const n=ids.length,h=view.ph==="lobby"?(n<=3?30:n<=8?22:n<=15?13:10):n<=4?38:n<=5?30:n<=16?17:13;return `<div class="faces" style="--h:${h}vh">${ids.map(id=>{born[id]=born[id]||Date.now();return `<div class="pop ${cls(id)}" style="--t:${born[id]-Date.now()}ms">${av(id,"",0)}${esc(P(id).n)}${sub(id)}</div>`}).join("")}</div>`};
-const foot=(h,t,dis)=>`<footer><p class="dim">${view.chef?`${chefName()} est chef de partie. `:""}${view.ph==="lobby"?netLine():"Code "+code}</p><button data-a="mute">${snd.muted()?"Remettre le son":"Couper le son"}</button>${ask("quit","Fermer",'data-a="quit"').replace('"alt"','""')}<button data-h="${h}" ${dis?"disabled":""}>${t}</button></footer>`;
+const foot=(h,t,dis)=>`<footer><p class="dim">${view.chef?`${chefName()} est chef de partie. `:""}${view.ph==="lobby"?netLine()+". "+FX.why()+".":"Code "+code}</p><button data-a="mute">${snd.muted()?"Remettre le son":"Couper le son"}</button>${ask("quit","Fermer",'data-a="quit"').replace('"alt"','""')}<button data-h="${h}" ${dis?"disabled":""}>${t}</button></footer>`;
 const T={
 lobby(){const n=view.p.length,c=view.cfg;return `<div class="two"><section><h1>Qui est le gros bébé Cadum qui ment&nbsp;?</h1><div class="qr">${qr()}</div><p class="code">${code}</p><p>Scanne, prends ta tête en photo, joue.</p>${view.game!=="under"?`<p class="nextg">Prochain jeu : <b>${GAMES[view.game].name}</b></p>`:""}</section>
 <section class="stage" data-f3>${n?`<h3>${n} joueur${n>1?"s":""}</h3>${faces(view.p.map(p=>p.id),id=>P(id).on?"":"no")}`:`${baby("sly","","big")}<h2>Qui ose entrer&nbsp;?</h2>`}</section></div>${foot("deal",view.game==="under"?"Distribuer les mots":"Lancer",n<(c?.min||3)||(view.game==="under"&&!c?.np))}`},
