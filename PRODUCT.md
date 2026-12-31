@@ -28,7 +28,7 @@ Chacun rejoint depuis son téléphone en scannant un QR code et en tapant un pr�
 
 ## Capabilities and Constraints
 
-- De 3 à 20 joueurs. Rôles : Civil, Undercover, Mister White (sans mot, il peut tenter de deviner celui des civils quand il est éliminé).
+- De 2 à 20 joueurs. À deux, Undercover et Le Dessin Saboté deviennent un pari (même mot ou pas), Qui a écrit ça ? mélange des confessions inventées par le jeu, et Le Tribunal des Preuves devient vrai ou faux entre l'accusé et l'autre joueur. La Patate Chaude et Enchères de Savoir gardent leurs règles. Rôles : Civil, Undercover, Mister White (sans mot, il peut tenter de deviner celui des civils quand il est éliminé).
 - Avec une télé, cinq autres jeux au choix du chef : Qui a écrit ça ?, La Patate Chaude, Enchères de Savoir, Le Dessin Saboté, Le Tribunal des Preuves. Chacun a sa propre direction artistique et sa scène 3D (Three.js, chargé sur la télé seulement). Sans WebGL, la télé repasse en affichage 2D.
 - Les scores s'additionnent d'un jeu à l'autre. Undercover : 100 (Civil), 250 (Undercover), 300 (Mister White).
 - `stable.html` : version précédente, Undercover seul, gardée en secours.
