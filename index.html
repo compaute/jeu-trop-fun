@@ -932,17 +932,17 @@ patate:{name:"La Patate Chaude",min:2,desc:"Réponds, passe la bombe, n'explose 
 
 /* Enchères : l'arbitre traite les mises une par une, bidVersion augmente à chaque mise acceptée */
 encheres:{name:"Enchères de Savoir",min:2,desc:"Combien tu peux en citer ? Prouve-le",
- rules:["La télé affiche un défi. Vous enchérissez sur le nombre que vous pouvez citer.","6 secondes sans surenchère : adjugé. Le gagnant doit tenir parole à voix haute.","Réussi : 30 points par réponse promise, 400 maximum. Raté : 15 points en moins par réponse, et 50 points aux autres."],
+ rules:["La télé affiche un défi. Vous enchérissez sur le nombre que vous pouvez citer.","15 secondes sans surenchère : adjugé. Le gagnant doit tenir parole à voix haute.","Réussi : 30 points par réponse promise, 400 maximum. Raté : 15 points en moins par réponse, et 50 points aux autres."],
  opts:[["rounds","Lots",2,8,4],["debt","Scores négatifs",0,1,1]],
- next(){const m=H.m;({intro:()=>this.lot(),lot:()=>goTo("bid",12),bid:()=>this.close(),adj:()=>this.perform(),perform:()=>this.end(m.count>=m.currentBid),verdict:()=>m.rd>=opt("rounds")?goTo("final"):this.lot()})[m.st]?.()},
- lot(){const m=H.m;m.rd=(m.rd||0)+1;const [t,max]=drawFrom("encheres",LOTS)[0];goTo("lot",5,{lot:t,max:+max,currentBid:0,highestBidderId:null,bidVersion:0,passed:{},hist:[],count:0,res:null,gain:{}})},
+ next(){const m=H.m;({intro:()=>this.lot(),lot:()=>goTo("bid",45),bid:()=>this.close(),adj:()=>this.perform(),perform:()=>this.end(m.count>=m.currentBid),verdict:()=>m.rd>=opt("rounds")?goTo("final"):this.lot()})[m.st]?.()},
+ lot(){const m=H.m;m.rd=(m.rd||0)+1;const [t,max]=drawFrom("encheres",LOTS)[0];goTo("lot",8,{lot:t,max:+max,currentBid:0,highestBidderId:null,bidVersion:0,passed:{},hist:[],count:0,res:null,gain:{}})},
  close(){const m=H.m;m.highestBidderId?goTo("adj",4):goTo("verdict",6,{res:"none"})},
- perform(){const m=H.m,w=m.highestBidderId;m.judge=H.chef&&H.chef!==w&&isOn(H.chef)?H.chef:rosterOn().find(x=>x!==w)||H.chef;goTo("perform",m.currentBid>20?60:m.currentBid>10?45:30,{count:0})},
+ perform(){const m=H.m,w=m.highestBidderId;m.judge=H.chef&&H.chef!==w&&isOn(H.chef)?H.chef:rosterOn().find(x=>x!==w)||H.chef;goTo("perform",m.currentBid>20?120:m.currentBid>10?90:60,{count:0})},
  end(ok){const m=H.m,w=m.highestBidderId,b=m.currentBid;m.gain={};if(ok)pts(w,Math.min(400,b*30));else{pts(w,-Math.min(200,b*15));H.p.forEach(p=>p.id!==w&&pts(p.id,50))}goTo("verdict",10,{res:ok?"ok":"ko"})},
  alone(){const m=H.m;return rosterOn().every(x=>m.passed[x]||x===m.highestBidderId)},
  act(id,x){const m=H.m;
   if(m.st==="bid"&&x.a==="bid"){const n=Math.floor(+x.k);if(m.passed[id]||m.highestBidderId===id||!(n>m.currentBid)||n>m.currentBid+5||n>m.max)return;
-   m.currentBid=n;m.highestBidderId=id;m.bidVersion++;m.hist=[{id,n},...m.hist].slice(0,5);m.hush=false;m.end=Date.now()+6000;if(n>=m.max||this.alone())hush(800);return true}
+   m.currentBid=n;m.highestBidderId=id;m.bidVersion++;m.hist=[{id,n},...m.hist].slice(0,5);m.hush=false;m.end=Date.now()+15000;if(n>=m.max||this.alone())hush(800);return true}
   if(m.st==="bid"&&x.a==="fold"&&m.highestBidderId!==id&&!m.passed[id]){m.passed[id]=true;if(this.alone())hush(800);return true}
   if(m.st==="perform"&&id===m.judge)return this.check(x.a==="tick"?x.k:x.a==="fail"?"fail":0)},
  check(k){const m=H.m;if(m.st!=="perform"||m.hush||!k)return;if(k==="fail"){this.end(false);return true}m.count=Math.max(0,m.count+(k>0?1:-1));if(m.count>=m.currentBid)hush(800);return true},
